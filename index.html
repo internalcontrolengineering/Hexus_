@@ -121,7 +121,6 @@
       transition: color .5s ease;
     }
 
-    /* Botón de engrane y desplegable de tema */
     .settings-wrapper {
       position: relative;
       display: inline-block;
@@ -746,6 +745,102 @@
       font-size: 0.85rem;
     }
 
+    /* Estilos específicos para el modal de envío avanzado */
+    .share-field-group {
+      margin-bottom: 12px;
+    }
+    .share-field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-brand);
+      margin-bottom: 5px;
+    }
+    .share-people-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .share-mini-link {
+      background: var(--surface-pill);
+      color: var(--text-brand);
+      border: 1px solid var(--border-input);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .share-mini-link:hover {
+      background: #1a5d8c;
+      color: #ffffff;
+    }
+    .share-people-list {
+      max-height: 165px;
+      overflow-y: auto;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 6px;
+    }
+    .share-person-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .share-person-row:hover {
+      background: var(--surface-pill);
+    }
+    .share-person-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: #1a5d8c;
+      cursor: pointer;
+    }
+    .share-person-row span {
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .share-scope-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    @media (max-width: 460px) {
+      .share-scope-pills {
+        grid-template-columns: 1fr;
+      }
+    }
+    .share-scope-btn {
+      padding: 8px 10px;
+      border-radius: 0.85rem;
+      background: var(--surface-pill);
+      color: var(--text-sec);
+      border: 1px solid var(--border-input);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .share-scope-btn.active {
+      background: #1a5d8c;
+      color: #ffffff;
+      border-color: #1a5d8c;
+      box-shadow: 0 3px 10px rgba(26,93,140,0.25);
+    }
+
     footer {
       display: flex;
       flex-direction: column;
@@ -857,7 +952,6 @@
       background: #fcd5d0;
     }
 
-    /* LOGIN & REGISTRO INICIAL */
     .login-modal {
       position: fixed;
       top: 0;
@@ -1041,12 +1135,10 @@
       <option value="visitante">👁️ Visitante (consulta)</option>
     </select>
 
-    <!-- Sección de inicio de sesión normal -->
     <div id="loginPasswordSection" style="display:none;">
       <input type="password" id="authPassword" placeholder="Contraseña">
     </div>
 
-    <!-- Sección de primera conexión Control Interno -->
     <div id="setupPasswordSection" style="display:none;">
       <div class="setup-banner">
         🛡️ <strong>Primera conexión detectada</strong><br>
@@ -1084,7 +1176,6 @@
         <button id="btnCambiarPerfil" class="btn-change-profile">Cambiar</button>
       </div>
 
-      <!-- Botón de engrane solo ícono + desplegable de tema -->
       <div class="settings-wrapper" id="settingsWrapper">
         <button id="btnSettingsGear" class="btn-gear" type="button" aria-label="Configuración" title="Configuración">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1140,7 +1231,7 @@
         <div style="width: 1px; height: 20px; background-color: #cbd5e1;"></div>
         <div style="display: flex; flex-direction: column; line-height: 1.2;">
             <span class="footer-title-text">Hexus</span>
-            <span style="font-size: 0.4rem; color: #94a3b8; font-weight: 500;">V1.1 | Junio 2026</span>
+            <span style="font-size: 0.4rem; color: #94a3b8; font-weight: 500;">V1.2 | Junio 2026</span>
         </div>
       </div>
     </div>
@@ -1299,11 +1390,8 @@
       html.classList.remove('dark');
     } else {
       const hour = new Date().getHours();
-      if (hour >= 19 || hour < 7) {
-        html.classList.add('dark');
-      } else {
-        html.classList.remove('dark');
-      }
+      if (hour >= 19 || hour < 7) html.classList.add('dark');
+      else html.classList.remove('dark');
     }
     document.querySelectorAll('.theme-option').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-theme-mode') === activeMode);
@@ -1341,9 +1429,7 @@
     });
 
     setInterval(() => {
-      if (getStoredThemeMode() === 'auto') {
-        applyThemeMode('auto');
-      }
+      if (getStoredThemeMode() === 'auto') applyThemeMode('auto');
     }, 60000);
   })();
 
@@ -1352,9 +1438,7 @@
   const APP_KEYS = ['guardiasApp', 'personasRegistradas', 'perfilActual', CI_AUTH_KEY];
 
   function bufferToHex(buffer) {
-    return Array.from(new Uint8Array(buffer))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
+    return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
   function generateRandomSalt(bytes = 16) {
@@ -1376,9 +1460,7 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       return (parsed && parsed.salt && parsed.hash) ? parsed : null;
-    } catch {
-      return null;
-    }
+    } catch { return null; }
   }
 
   function validatePasswordPolicy(pwd) {
@@ -1386,13 +1468,7 @@
     const hasUpper = /[A-ZÁÉÍÓÚÑ]/.test(pwd);
     const hasLower = /[a-záéíóúñ]/.test(pwd);
     const hasSpecial = /[^A-Za-z0-9ÁÉÍÓÚáéíóúÑñ\s]/.test(pwd);
-    return {
-      hasLen,
-      hasUpper,
-      hasLower,
-      hasSpecial,
-      valid: hasLen && hasUpper && hasLower && hasSpecial
-    };
+    return { hasLen, hasUpper, hasLower, hasSpecial, valid: hasLen && hasUpper && hasLower && hasSpecial };
   }
 
   function updatePasswordRulesUI() {
@@ -1682,6 +1758,11 @@
     let dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
     return dias[fecha.getUTCDay()];
   }
+
+  function getYearFromDateStr(dateStr) {
+    if (!dateStr) return '';
+    return dateStr.split('-')[0] || '';
+  }
   
   function crearDropdownCheckbox(containerId, selectedValues, onChangeCallback) {
     const container = document.getElementById(containerId);
@@ -1805,577 +1886,160 @@
   
   let guardiaDropdown = null;
   let apunteDropdown = null;
-  
-  function generarMensajeParaPersona(nom) {
-    let msg = `📋 *GUARDIAS DE ${nom.toUpperCase()}*\n━━━━━━━━━━━━━━━━━━━━\n\n`;
-    let guardiasPersona = [];
-    for (let [fecha, listaG] of guards.entries()) {
+
+  // ==================== ENVÍO / COMPARTIR FILTRADO ====================
+  function getAvailableYearsForShare() {
+    const yearsSet = new Set([String(currentYear)]);
+    for (let [fecha] of guards.entries()) {
+      const y = getYearFromDateStr(fecha);
+      if (y) yearsSet.add(y);
+    }
+    for (let [fecha] of apuntes.entries()) {
+      const y = getYearFromDateStr(fecha);
+      if (y) yearsSet.add(y);
+    }
+    return Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+  }
+
+  function getAllKnownPeopleForShare() {
+    const set = new Set(personasRegistradas.keys());
+    for (let [, listaG] of guards.entries()) {
       (listaG || []).forEach(g => {
-        let nombres = g.personNames || [g.personName];
-        if (nombres.includes(nom)) {
-          let horarioTxt = (g.entrada && g.salida) ? `${g.entrada} - ${g.salida}` : 'Sin horario';
-          guardiasPersona.push({ fecha, puesto: g.position, horario: horarioTxt });
-        }
-      });
-    }
-    if (guardiasPersona.length === 0) {
-      msg += `❌ Sin guardias asignadas\n\n`;
-    } else {
-      guardiasPersona.sort((a,b) => a.fecha.localeCompare(b.fecha));
-      guardiasPersona.forEach(g => {
-        let partes = g.fecha.split('-');
-        let fechaObj = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2])));
-        let fd = fechaObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-        msg += `📌 ${fd} (${getDayOfWeekSpanish(g.fecha)})\n   👤 ${g.puesto}\n   🕒 ${g.horario}\n\n`;
-      });
-    }
-    msg += `━━━━━━━━━━━━━━━━━━━━\n📝 *NOTAS DONDE ${nom.toUpperCase()} ES RESPONSABLE*\n━━━━━━━━━━━━━━━━━━━━\n\n`;
-    let notasPersona = [];
-    for (let [fecha, listaNotas] of apuntes.entries()) {
-      (listaNotas || []).forEach(nota => {
-        if ((nota.responsables || []).includes(nom)) notasPersona.push({ fecha, nota });
-      });
-    }
-    if (notasPersona.length === 0) {
-      msg += `✅ Sin notas donde sea responsable\n\n`;
-    } else {
-      notasPersona.sort((a,b) => a.fecha.localeCompare(b.fecha));
-      let porMes = {};
-      notasPersona.forEach(({fecha, nota}) => {
-        let partes = fecha.split('-');
-        let d = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2])));
-        let m = d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-        if (!porMes[m]) porMes[m] = [];
-        porMes[m].push({
-          dia: d.getUTCDate(),
-          ds: getDayOfWeekSpanish(fecha),
-          tit: nota.titulo && nota.titulo.trim() ? nota.titulo : "(Sin título)",
-          txt: nota.texto || '',
-          responsables: nota.responsables || ["Sin responsable"],
-          puesto: nota.puesto || "Sin puesto",
-          horario: nota.horario || "Sin horario"
+        (g.personNames || (g.personName ? [g.personName] : [])).forEach(n => {
+          if (n) set.add(n);
         });
       });
-      for (let [m, notas] of Object.entries(porMes)) {
-        msg += `📆 *${m.toUpperCase()}*\n────────────────\n`;
-        notas.forEach(n => {
-          msg += `   📌 Día ${n.dia} (${n.ds}): ${n.tit}\n      👤 ${n.responsables.join(", ")} · ${n.puesto}\n      🕒 ${n.horario}\n${n.txt ? `      📝 ${n.txt}\n` : ''}\n`;
+    }
+    for (let [, listaN] of apuntes.entries()) {
+      (listaN || []).forEach(nota => {
+        (nota.responsables || []).forEach(n => {
+          if (n) set.add(n);
+        });
+      });
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }
+
+  function formatFullDateSpanish(fecha) {
+    const partes = fecha.split('-');
+    const fechaObj = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2])));
+    return fechaObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }
+
+  function generarReporteFiltrado({ selectedPeople = [], yearFilter = 'all', scope = 'both' }) {
+    const hasPeopleFilter = Array.isArray(selectedPeople) && selectedPeople.length > 0;
+    const peopleLabel = hasPeopleFilter ? selectedPeople.join(', ') : 'Todas las personas';
+    const yearLabel = yearFilter === 'all' ? 'Todos los años' : `Año ${yearFilter}`;
+    const scopeLabel = scope === 'guards'
+      ? 'Solo guardias'
+      : scope === 'notes'
+        ? 'Solo notas'
+        : 'Guardias y notas';
+
+    let msg = `📋 *REPORTE HEXUS*\n━━━━━━━━━━━━━━━━━━━━\n`;
+    msg += `👥 *Personas:* ${peopleLabel}\n`;
+    msg += `📅 *Periodo:* ${yearLabel}\n`;
+    msg += `📌 *Contenido:* ${scopeLabel}\n━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+    // 1) SECCIÓN DE GUARDIAS
+    if (scope === 'both' || scope === 'guards') {
+      msg += `🛡️ *GUARDIAS*\n────────────────\n\n`;
+      const matchedGuards = [];
+
+      for (let [fecha, listaG] of guards.entries()) {
+        if (yearFilter !== 'all' && getYearFromDateStr(fecha) !== String(yearFilter)) continue;
+
+        (listaG || []).forEach(g => {
+          const nombres = g.personNames || (g.personName ? [g.personName] : []);
+          const matchingNames = hasPeopleFilter
+            ? nombres.filter(n => selectedPeople.includes(n))
+            : nombres;
+
+          if (matchingNames.length > 0) {
+            matchedGuards.push({
+              fecha,
+              personasMostradas: matchingNames,
+              todasPersonas: nombres,
+              puesto: g.position || 'Sin especificar',
+              horario: (g.entrada && g.salida) ? `${g.entrada} - ${g.salida}` : 'Sin horario'
+            });
+          }
+        });
+      }
+
+      matchedGuards.sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+      if (matchedGuards.length === 0) {
+        msg += `❌ Sin guardias que coincidan con el filtro.\n\n`;
+      } else {
+        matchedGuards.forEach(g => {
+          const fd = formatFullDateSpanish(g.fecha);
+          const ds = getDayOfWeekSpanish(g.fecha);
+          const extraComp = (hasPeopleFilter && g.todasPersonas.length > g.personasMostradas.length)
+            ? ` (Equipo completo: ${g.todasPersonas.join(', ')})`
+            : '';
+          msg += `📌 ${fd} (${ds})\n`;
+          msg += `   👤 ${g.personasMostradas.join(', ')}${extraComp}\n`;
+          msg += `   💼 ${g.puesto}\n`;
+          msg += `   🕒 ${g.horario}\n\n`;
         });
       }
     }
-    msg += `━━━━━━━━━━━━━━━━━━━━\n📱 Hexus · Gestión de Guardias\n⏰ ${new Date().toLocaleString('es-ES')}`;
-    return msg;
-  }
-  
-  function generarMensajeTodos() {
-    let msg = `📋 *REPORTE COMPLETO DE GUARDIAS*\n━━━━━━━━━━━━━━━━━━━━\n\n`;
-    let personasMap = new Map();
-    for (let [fecha, listaG] of guards.entries()) {
-      (listaG || []).forEach(g => {
-        let nombres = g.personNames || [g.personName];
-        let horarioTxt = (g.entrada && g.salida) ? `${g.entrada} - ${g.salida}` : 'Sin horario';
-        nombres.forEach(nom => {
-          if (!personasMap.has(nom)) personasMap.set(nom, []);
-          personasMap.get(nom).push({ fecha, puesto: g.position, horario: horarioTxt });
+
+    // 2) SECCIÓN DE NOTAS
+    if (scope === 'both' || scope === 'notes') {
+      msg += `📝 *NOTAS / APUNTES*\n────────────────\n\n`;
+      const matchedNotes = [];
+
+      for (let [fecha, listaNotas] of apuntes.entries()) {
+        if (yearFilter !== 'all' && getYearFromDateStr(fecha) !== String(yearFilter)) continue;
+
+        (listaNotas || []).forEach(nota => {
+          const resp = nota.responsables || [];
+          const matchesPerson = !hasPeopleFilter || resp.some(r => selectedPeople.includes(r));
+          if (matchesPerson) {
+            matchedNotes.push({ fecha, nota });
+          }
         });
-      });
-    }
-    let personas = Array.from(personasMap.entries()).sort((a,b) => a[0].localeCompare(b[0]));
-    if (personas.length === 0) {
-      msg += `❌ Sin guardias asignadas\n\n`;
-    } else {
-      personas.forEach(([nom, lista]) => {
-        msg += `👤 *${nom.toUpperCase()}*\n`;
-        lista.sort((a,b) => a.fecha.localeCompare(b.fecha));
-        lista.forEach(g => {
-          let partes = g.fecha.split('-');
-          let fechaObj = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2])));
-          let fd = fechaObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-          msg += `   📌 ${fd} (${getDayOfWeekSpanish(g.fecha)})\n      👤 ${g.puesto}\n      🕒 ${g.horario}\n\n`;
-        });
-        msg += `────────────────\n\n`;
-      });
-    }
-    msg += `━━━━━━━━━━━━━━━━━━━━\n📝 *TODAS LAS NOTAS REGISTRADAS*\n━━━━━━━━━━━━━━━━━━━━\n\n`;
-    let fechas = Array.from(apuntes.keys()).filter(f => (apuntes.get(f) || []).length > 0).sort((a, b) => {
-      let pa = a.split('-'), pb = b.split('-');
-      return new Date(Date.UTC(parseInt(pa[0]), parseInt(pa[1]) - 1, parseInt(pa[2]))) - new Date(Date.UTC(parseInt(pb[0]), parseInt(pb[1]) - 1, parseInt(pb[2])));
-    });
-    if (fechas.length === 0) {
-      msg += `✅ Sin notas registradas\n\n`;
-    } else {
-      let porMes = {};
-      fechas.forEach(f => {
-        let partes = f.split('-');
-        let d = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2])));
-        let m = d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-        if (!porMes[m]) porMes[m] = [];
-        (apuntes.get(f) || []).forEach(nota => {
+      }
+
+      matchedNotes.sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+      if (matchedNotes.length === 0) {
+        msg += `✅ Sin notas que coincidan con el filtro.\n\n`;
+      } else {
+        const porMes = {};
+        matchedNotes.forEach(({ fecha, nota }) => {
+          const partes = fecha.split('-');
+          const d = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2])));
+          const m = d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+          if (!porMes[m]) porMes[m] = [];
           porMes[m].push({
             dia: d.getUTCDate(),
-            ds: getDayOfWeekSpanish(f),
-            tit: nota.titulo && nota.titulo.trim() ? nota.titulo : "(Sin título)",
+            ds: getDayOfWeekSpanish(fecha),
+            tit: (nota.titulo && nota.titulo.trim()) ? nota.titulo.trim() : '(Sin título)',
             txt: nota.texto || '',
-            responsables: nota.responsables || ["Sin responsable"],
-            puesto: nota.puesto || "Sin puesto",
-            horario: nota.horario || "Sin horario"
+            responsables: (nota.responsables && nota.responsables.length > 0) ? nota.responsables : ['Sin responsable'],
+            puesto: nota.puesto || 'Sin puesto',
+            horario: nota.horario || 'Sin horario'
           });
         });
-      });
-      for (let [m, notas] of Object.entries(porMes)) {
-        msg += `📆 *${m.toUpperCase()}*\n────────────────\n`;
-        notas.forEach(n => {
-          msg += `   📌 Día ${n.dia} (${n.ds}): ${n.tit}\n      👤 ${n.responsables.join(", ")} · ${n.puesto}\n      🕒 ${n.horario}\n${n.txt ? `      📝 ${n.txt}\n` : ''}\n`;
-        });
+
+        for (let [m, notas] of Object.entries(porMes)) {
+          msg += `📆 *${m.toUpperCase()}*\n`;
+          notas.forEach(n => {
+            msg += `   📌 Día ${n.dia} (${n.ds}): ${n.tit}\n`;
+            msg += `      👤 ${n.responsables.join(', ')} · ${n.puesto}\n`;
+            msg += `      🕒 ${n.horario}\n`;
+            if (n.txt) msg += `      📝 ${n.txt}\n`;
+            msg += `\n`;
+          });
+        }
       }
     }
+
     msg += `━━━━━━━━━━━━━━━━━━━━\n📱 Hexus · Gestión de Guardias\n⏰ ${new Date().toLocaleString('es-ES')}`;
     return msg;
-  }
-  
-  let guards=new Map(), horarios=new Map(), apuntes=new Map();
-  let currentView="month", currentYear=new Date().getFullYear(), currentMonth=new Date().getMonth(), currentSelectedDate=new Date().toISOString().slice(0,10), personasRegistradas=new Map();
-  let currentEditOriginalDate=null, currentEditGuardiaId=null;
-  let currentApunteOriginalDate=null, currentEditApunteId=null;
-  
-  function getColorForPerson(n){ let pal=["#3b82f6","#f97316","#10b981","#8b5cf6","#ec489a","#06b6d4","#ef4444","#84cc16","#f59e0b","#6366f1"],h=0; for(let i=0;i<n.length;i++) h=((h<<5)-h)+n.charCodeAt(i); return pal[Math.abs(h)%pal.length]; }
-  
-  function llenarSelectoresHorario(eH,eM,sH,sM){ 
-    let hS=document.getElementById("horaEntradaH"),mS=document.getElementById("horaEntradaM"),hSS=document.getElementById("horaSalidaH"),mSS=document.getElementById("horaSalidaM"); 
-    if(hS){ hS.innerHTML='<option value="">Hora</option>'; for(let i=0;i<=23;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(eH===String(i).padStart(2,'0')) o.selected=true; hS.appendChild(o); } } 
-    if(mS){ mS.innerHTML='<option value="">Minuto</option>'; for(let i=0;i<=59;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(eM===String(i).padStart(2,'0')) o.selected=true; mS.appendChild(o); } } 
-    if(hSS){ hSS.innerHTML='<option value="">Hora</option>'; for(let i=0;i<=23;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(sH===String(i).padStart(2,'0')) o.selected=true; hSS.appendChild(o); } } 
-    if(mSS){ mSS.innerHTML='<option value="">Minuto</option>'; for(let i=0;i<=59;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(sM===String(i).padStart(2,'0')) o.selected=true; mSS.appendChild(o); } } 
-  }
-  
-  function llenarSelectoresApunte(eH,eM,sH,sM){ 
-    let hS=document.getElementById("apunteHoraEntradaH"),mS=document.getElementById("apunteHoraEntradaM"),hSS=document.getElementById("apunteHoraSalidaH"),mSS=document.getElementById("apunteHoraSalidaM"); 
-    if(hS){ hS.innerHTML='<option value="">Hora</option>'; for(let i=0;i<=23;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(eH===String(i).padStart(2,'0')) o.selected=true; hS.appendChild(o); } } 
-    if(mS){ mS.innerHTML='<option value="">Minuto</option>'; for(let i=0;i<=59;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(eM===String(i).padStart(2,'0')) o.selected=true; mS.appendChild(o); } } 
-    if(hSS){ hSS.innerHTML='<option value="">Hora</option>'; for(let i=0;i<=23;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(sH===String(i).padStart(2,'0')) o.selected=true; hSS.appendChild(o); } } 
-    if(mSS){ mSS.innerHTML='<option value="">Minuto</option>'; for(let i=0;i<=59;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(sM===String(i).padStart(2,'0')) o.selected=true; mSS.appendChild(o); } } 
-  }
-  
-  function validarHorario(eH,eM,sH,sM){ if(!eH||!eM||!sH||!sM) return true; let e=parseInt(eH)*60+parseInt(eM), s=parseInt(sH)*60+parseInt(sM); return s>e; }
-  
-  function saveGuardiaWithOptionalMove(origDate, guardiaId, newD, nombres, pos, col, ent, sal){ 
-    if(!nombres || nombres.length === 0){ alert("Seleccione al menos un responsable"); return false; } 
-    if(!isSaturday(newD)){ alert(`❌ ${newD} es ${getDayOfWeekSpanish(newD)}. Solo sábados.`); return false; } 
-    if(ent&&sal){ let [eh,em]=ent.split(':'),[sh,sm]=sal.split(':'); if(!validarHorario(eh,em,sh,sm)){ alert("Salida debe ser posterior"); return false; } } 
-    let cNombres = nombres.map(n => n.trim());
-    let cPos = pos?pos.trim():"Sin especificar";
-    let fCol = col || getColorForPerson(cNombres[0]);
-    let moving = (origDate && guardiaId && origDate !== newD);
-
-    if (guardiaId && origDate) {
-      let origList = getGuardiasDelDia(origDate);
-      let origG = origList.find(g => g.id === guardiaId);
-      if (!origG) return createNewGuardia(newD, cNombres, cPos, fCol, ent, sal);
-
-      let newHist = [...(origG.history || [])];
-      if (moving) {
-        newHist.push({
-          type: "movimiento",
-          previousDate: origDate,
-          previousPerson: origG.personNames.join(", "),
-          previousPosition: origG.position,
-          newDate: newD,
-          newPerson: cNombres.join(", "),
-          changedAt: new Date().toISOString(),
-          description: `Movimiento ${origDate} → ${newD}`
-        });
-      }
-      if (origG.personNames.join(",") !== cNombres.join(",") || origG.position !== cPos || origG.color !== fCol) {
-        newHist.push({
-          type: "edición",
-          previousDate: newD,
-          previousPerson: origG.personNames.join(", "),
-          changedAt: new Date().toISOString(),
-          newPerson: cNombres.join(", "),
-          description: `Edición: ${origG.personNames.join(", ")} → ${cNombres.join(", ")}`
-        });
-      }
-
-      let updatedGuardia = {
-        id: guardiaId,
-        personNames: cNombres,
-        position: cPos,
-        color: fCol,
-        entrada: ent || null,
-        salida: sal || null,
-        history: newHist
-      };
-
-      if (moving) {
-        let filteredOrig = origList.filter(g => g.id !== guardiaId);
-        if (filteredOrig.length > 0) guards.set(origDate, filteredOrig);
-        else guards.delete(origDate);
-
-        let destList = getGuardiasDelDia(newD);
-        destList.push(updatedGuardia);
-        guards.set(newD, destList);
-        renderCurrentView();
-        alert(`✅ Guardia MOVIDA de ${origDate} a ${newD}`);
-        return true;
-      } else {
-        let updatedList = origList.map(g => g.id === guardiaId ? updatedGuardia : g);
-        guards.set(newD, updatedList);
-        renderCurrentView();
-        alert(`✅ Guardia actualizada en ${newD}`);
-        return true;
-      }
-    } else {
-      return createNewGuardia(newD, cNombres, cPos, fCol, ent, sal);
-    }
-  }
-  
-  function createNewGuardia(d, nombres, p, c, ent, sal){ 
-    let list = getGuardiasDelDia(d);
-    list.push({ id: generarId(), personNames: nombres, position: p, color: c, entrada: ent || null, salida: sal || null, history: [] });
-    guards.set(d, list);
-    renderCurrentView(); 
-    alert(`✅ Guardia agregada en ${d}`); 
-    return true; 
-  }
-  
-  function removeGuardia(d, guardiaId){ 
-    let list = getGuardiasDelDia(d);
-    if (list.length > 0) {
-      let filtered = guardiaId ? list.filter(g => g.id !== guardiaId) : [];
-      if (filtered.length > 0) guards.set(d, filtered);
-      else guards.delete(d);
-      renderCurrentView(); 
-      return true; 
-    } 
-    return false; 
-  }
-  
-  function saveApunteWithOptionalMove(origDate, apunteId, newDate, titulo, texto, responsables, puesto, eH, eM, sH, sM, color){ 
-    if(!titulo || titulo.trim()===""){ alert("El título es obligatorio"); return false; } 
-    if(!responsables || responsables.length === 0){ alert("Seleccione al menos un responsable"); return false; }
-    let horarioTexto = "";
-    if(eH && eM && sH && sM) {
-      horarioTexto = `${eH}:${eM} - ${sH}:${sM}`;
-      if(!validarHorario(eH,eM,sH,sM)) {
-        alert("La hora de salida debe ser posterior a la entrada");
-        return false;
-      }
-    } else {
-      horarioTexto = "Sin horario";
-    }
-    
-    let moving = (origDate && apunteId && origDate !== newDate);
-    let finalId = apunteId || generarId();
-
-    let notaObj = {
-      id: finalId,
-      titulo: titulo.trim(), 
-      texto: texto.trim() || "", 
-      fechaCreacion: new Date().toLocaleString(),
-      responsables: responsables.map(r => r.trim()),
-      puesto: puesto || "Sin puesto",
-      horario: horarioTexto,
-      color: color || "#f59e0b",
-      fechaOriginal: moving ? origDate : null
-    };
-
-    if (apunteId && origDate) {
-      if (moving) {
-        let origList = getApuntesDelDia(origDate).filter(a => a.id !== apunteId);
-        if (origList.length > 0) apuntes.set(origDate, origList);
-        else apuntes.delete(origDate);
-
-        let destList = getApuntesDelDia(newDate);
-        destList.push(notaObj);
-        apuntes.set(newDate, destList);
-      } else {
-        let list = getApuntesDelDia(newDate).map(a => a.id === apunteId ? notaObj : a);
-        apuntes.set(newDate, list);
-      }
-    } else {
-      let list = getApuntesDelDia(newDate);
-      list.push(notaObj);
-      apuntes.set(newDate, list);
-    }
-    
-    renderCurrentView(); 
-    saveToLocal(); 
-    alert(`✅ Nota ${moving ? 'movida y ' : ''}guardada`); 
-    return true; 
-  }
-  
-  function removeApunte(d, apunteId){ 
-    let list = getApuntesDelDia(d);
-    if (list.length > 0) {
-      let filtered = apunteId ? list.filter(a => a.id !== apunteId) : [];
-      if (filtered.length > 0) apuntes.set(d, filtered);
-      else apuntes.delete(d);
-      renderCurrentView(); 
-      saveToLocal(); 
-    } 
-  }
-
-  function saveToLocal(){ 
-    localStorage.setItem("guardiasApp",JSON.stringify({
-      guards:Array.from(guards.entries()),
-      horarios:Array.from(horarios.entries()),
-      apuntes:Array.from(apuntes.entries()),
-      currentYear, currentView, currentMonth, currentSelectedDate
-    })); 
-  }
-
-  function loadFromLocal(){ 
-    let raw=localStorage.getItem("guardiasApp"); 
-    if(raw){ 
-      let d=JSON.parse(raw); 
-      let legacyHorarios = new Map(d.horarios || []);
-      horarios = legacyHorarios;
-      if(d.guards) {
-        guards = new Map();
-        for (let [fecha, val] of d.guards) {
-          let norm = normalizarGuardsEntry(val, legacyHorarios.get(fecha));
-          if (norm.length > 0) guards.set(fecha, norm);
-        }
-      }
-      if(d.apuntes) {
-        apuntes = new Map();
-        for (let [fecha, val] of d.apuntes) {
-          let norm = normalizarApuntesEntry(val);
-          if (norm.length > 0) apuntes.set(fecha, norm);
-        }
-      }
-      if(d.currentYear) currentYear=d.currentYear; 
-      if(d.currentView) currentView=d.currentView; 
-      if(d.currentMonth!==undefined) currentMonth=d.currentMonth; 
-      if(d.currentSelectedDate) currentSelectedDate=d.currentSelectedDate; 
-    } 
-  }
-  
-  function cargarPersonas(){ 
-    let st=localStorage.getItem("personasRegistradas"); 
-    if(st) personasRegistradas=new Map(JSON.parse(st)); 
-    if (guardiaDropdown) { guardiaDropdown.refresh(); guardiaDropdown.setSelected(guardiaDropdown.getSelected()); }
-    if (apunteDropdown) { apunteDropdown.refresh(); apunteDropdown.setSelected(apunteDropdown.getSelected()); }
-    actualizarListaPersonasModal(); 
-  }
-  
-  function guardarPersonas(){ 
-    localStorage.setItem("personasRegistradas",JSON.stringify(Array.from(personasRegistradas.entries()))); 
-    if (guardiaDropdown) { guardiaDropdown.refresh(); guardiaDropdown.setSelected(guardiaDropdown.getSelected()); }
-    if (apunteDropdown) { apunteDropdown.refresh(); apunteDropdown.setSelected(apunteDropdown.getSelected()); }
-    actualizarListaPersonasModal(); 
-  }
-  
-  function habilitarEdicionPersona(elementoNombre, elementoPuesto, nombreOriginal, puestoOriginal) {
-      const inputNombre = document.createElement('input');
-      inputNombre.type = 'text';
-      inputNombre.value = nombreOriginal;
-      inputNombre.className = 'input-editar-nombre';
-      
-      const inputPuesto = document.createElement('input');
-      inputPuesto.type = 'text';
-      inputPuesto.value = puestoOriginal;
-      inputPuesto.className = 'input-editar-puesto';
-      
-      const contenedorInfo = elementoNombre.parentElement;
-      const originalHTML = contenedorInfo.innerHTML;
-      
-      contenedorInfo.innerHTML = '';
-      contenedorInfo.appendChild(inputNombre);
-      contenedorInfo.appendChild(inputPuesto);
-      
-      const guardarEdicion = () => {
-          const nuevoNombre = inputNombre.value.trim();
-          const nuevoPuesto = inputPuesto.value.trim();
-          if (nuevoNombre === "") { alert("El nombre no puede estar vacío"); return; }
-          if (nuevoNombre !== nombreOriginal && personasRegistradas.has(nuevoNombre)) { alert("Ya existe una persona con ese nombre"); return; }
-          if (nuevoNombre !== nombreOriginal) {
-              personasRegistradas.set(nuevoNombre, nuevoPuesto);
-              personasRegistradas.delete(nombreOriginal);
-              for (let [fecha, listaG] of guards.entries()) {
-                  let changed = false;
-                  listaG.forEach(guardia => {
-                      if (guardia.personNames.includes(nombreOriginal)) {
-                          guardia.personNames = guardia.personNames.map(n => n === nombreOriginal ? nuevoNombre : n);
-                          guardia.color = getColorForPerson(guardia.personNames[0]);
-                          changed = true;
-                      }
-                  });
-                  if (changed) guards.set(fecha, listaG);
-              }
-              for (let [fecha, listaN] of apuntes.entries()) {
-                  let changed = false;
-                  listaN.forEach(nota => {
-                      if (nota.responsables.includes(nombreOriginal)) {
-                          nota.responsables = nota.responsables.map(n => n === nombreOriginal ? nuevoNombre : n);
-                          changed = true;
-                      }
-                  });
-                  if (changed) apuntes.set(fecha, listaN);
-              }
-          } else {
-              personasRegistradas.set(nombreOriginal, nuevoPuesto);
-              for (let [fecha, listaN] of apuntes.entries()) {
-                  let changed = false;
-                  listaN.forEach(nota => {
-                      if (nota.responsables.includes(nombreOriginal) && nota.responsables.length === 1) {
-                          nota.puesto = nuevoPuesto;
-                          changed = true;
-                      }
-                  });
-                  if (changed) apuntes.set(fecha, listaN);
-              }
-          }
-          guardarPersonas();
-          renderCurrentView();
-          actualizarListaPersonasModal();
-      };
-      
-      const cancelarEdicion = () => {
-          contenedorInfo.innerHTML = originalHTML;
-          const nuevoNombreSpan = contenedorInfo.querySelector('.persona-nombre');
-          const nuevoPuestoSpan = contenedorInfo.querySelector('.persona-puesto');
-          if (nuevoNombreSpan && nuevoPuestoSpan) {
-              nuevoNombreSpan.addEventListener('dblclick', () => habilitarEdicionPersona(nuevoNombreSpan, nuevoPuestoSpan, nuevoNombreSpan.innerText, nuevoPuestoSpan.innerText));
-              nuevoPuestoSpan.addEventListener('dblclick', () => habilitarEdicionPersona(nuevoNombreSpan, nuevoPuestoSpan, nuevoNombreSpan.innerText, nuevoPuestoSpan.innerText));
-          }
-      };
-      
-      inputNombre.addEventListener('blur', guardarEdicion);
-      inputPuesto.addEventListener('blur', guardarEdicion);
-      inputNombre.addEventListener('keypress', (e) => { if (e.key === 'Enter') guardarEdicion(); });
-      inputPuesto.addEventListener('keypress', (e) => { if (e.key === 'Enter') guardarEdicion(); });
-      inputNombre.addEventListener('keydown', (e) => { if (e.key === 'Escape') cancelarEdicion(); });
-      inputPuesto.addEventListener('keydown', (e) => { if (e.key === 'Escape') cancelarEdicion(); });
-      inputNombre.focus();
-  }
-  
-  function actualizarListaPersonasModal(){ 
-      let cont=document.getElementById("listaPersonasContainer"); 
-      if(!cont) return; 
-      if(personasRegistradas.size===0){ 
-          cont.innerHTML='<p style="text-align:center; color:var(--text-faint);">No hay personas registradas</p>'; 
-          return; 
-      } 
-      let html=""; 
-      for(let [nom,pue] of personasRegistradas.entries()){ 
-          html+=`<div class="persona-item">
-                    <div class="persona-info">
-                        <div class="persona-nombre">${escapeHtml(nom)}</div>
-                        <div class="persona-puesto">${escapeHtml(pue)}</div>
-                    </div>
-                    <button class="btn-eliminar-persona" data-nombre="${nom.replace(/"/g, '&quot;')}">Eliminar</button>
-                 </div>`; 
-      } 
-      cont.innerHTML=html; 
-      
-      document.querySelectorAll('.btn-eliminar-persona').forEach(b=>{
-        b.addEventListener('click', function(e) {
-          e.stopPropagation();
-          let nom = this.getAttribute('data-nombre');
-          if(confirm(`¿Eliminar a "${nom}"? Se eliminarán sus guardias y notas.`)) eliminarPersonaCompleta(nom); 
-        });
-      });
-      
-      document.querySelectorAll('.persona-info').forEach(info => {
-          const nombreSpan = info.querySelector('.persona-nombre');
-          const puestoSpan = info.querySelector('.persona-puesto');
-          if (nombreSpan && puestoSpan) {
-              const nombreOriginal = nombreSpan.innerText;
-              const puestoOriginal = puestoSpan.innerText;
-              nombreSpan.addEventListener('dblclick', () => habilitarEdicionPersona(nombreSpan, puestoSpan, nombreOriginal, puestoOriginal));
-              puestoSpan.addEventListener('dblclick', () => habilitarEdicionPersona(nombreSpan, puestoSpan, nombreOriginal, puestoOriginal));
-          }
-      });
-  }
-  
-  function eliminarPersonaCompleta(nom){ 
-    personasRegistradas.delete(nom); 
-    for(let [f,listaG] of guards.entries()) { 
-      let nuevaListaG = [];
-      listaG.forEach(g => {
-        if(g.personNames.includes(nom)) {
-          g.personNames = g.personNames.filter(n => n !== nom);
-          if(g.personNames.length > 0) nuevaListaG.push(g);
-        } else nuevaListaG.push(g);
-      });
-      if(nuevaListaG.length === 0) guards.delete(f);
-      else guards.set(f, nuevaListaG);
-    } 
-    for(let [f,listaA] of apuntes.entries()) { 
-      let nuevaListaA = [];
-      listaA.forEach(a => {
-        if(a.responsables.includes(nom)) {
-          a.responsables = a.responsables.filter(n => n !== nom);
-          if(a.responsables.length > 0) nuevaListaA.push(a);
-        } else nuevaListaA.push(a);
-      });
-      if(nuevaListaA.length === 0) apuntes.delete(f);
-      else apuntes.set(f, nuevaListaA);
-    }
-    guardarPersonas(); 
-    saveToLocal(); 
-    renderCurrentView(); 
-    actualizarListaPersonasModal();
-    if (guardiaDropdown) { guardiaDropdown.refresh(); guardiaDropdown.setSelected(guardiaDropdown.getSelected()); }
-    if (apunteDropdown) { apunteDropdown.refresh(); apunteDropdown.setSelected(apunteDropdown.getSelected()); }
-    alert(`✅ "${nom}" eliminado de guardias y notas`); 
-  }
-  
-  function escapeHtml(t){ if(!t) return ''; return t.replace(/[&<>]/g,function(m){if(m==='&')return'&amp;';if(m==='<')return'&lt;';if(m==='>')return'&gt;';return m;}); }
-  
-  function abrirModalPersonas(modalOrigen) {
-    if (modalOrigen) {
-      window._modalOrigen = modalOrigen;
-      if (modalOrigen === 'apunte') document.getElementById("apunteModal").style.display = "none";
-      else if (modalOrigen === 'guardia') document.getElementById("guardiaModal").style.display = "none";
-    }
-    actualizarListaPersonasModal(); 
-    document.getElementById("personasModal").style.display = "flex"; 
-  }
-  
-  function cerrarModalPersonas(){ 
-    document.getElementById("personasModal").style.display="none"; 
-    document.getElementById("nuevaPersonaNombre").value=""; 
-    document.getElementById("nuevaPersonaPuesto").value="";
-    if (window._modalOrigen === 'apunte') {
-      document.getElementById("apunteModal").style.display = "flex";
-      if (apunteDropdown) apunteDropdown.refresh();
-    } else if (window._modalOrigen === 'guardia') {
-      document.getElementById("guardiaModal").style.display = "flex";
-      if (guardiaDropdown) guardiaDropdown.refresh();
-    }
-    window._modalOrigen = null;
-  }
-  
-  function agregarNuevaPersona(){ 
-    let nom=document.getElementById("nuevaPersonaNombre").value.trim(), 
-        pue=document.getElementById("nuevaPersonaPuesto").value.trim(); 
-    if(!nom||!pue){ alert("Complete ambos campos"); return; } 
-    if(personasRegistradas.has(nom)){ alert("Ya existe"); return; } 
-    personasRegistradas.set(nom,pue); 
-    guardarPersonas(); 
-    document.getElementById("nuevaPersonaNombre").value=""; 
-    document.getElementById("nuevaPersonaPuesto").value=""; 
-    actualizarListaPersonasModal();
-    if (guardiaDropdown) guardiaDropdown.refresh();
-    if (apunteDropdown) apunteDropdown.refresh();
-    alert(`✅ "${nom}" agregado`); 
-  }
-  
-  function obtenerPersonasConGuardias(){ 
-    let map=new Map(); 
-    for(let [f,listaG] of guards.entries()){ 
-      (listaG || []).forEach(g => {
-        let horarioTxt = (g.entrada && g.salida) ? `${g.entrada} - ${g.salida}` : 'Sin horario';
-        let nombres = g.personNames || [g.personName]; 
-        nombres.forEach(nom => { 
-          if(!map.has(nom)) map.set(nom,[]); 
-          map.get(nom).push({fecha:f,puesto:g.position,horario:horarioTxt}); 
-        }); 
-      });
-    } 
-    return Array.from(map.entries()).sort((a,b)=>a[0].localeCompare(b[0])); 
   }
   
   function mostrarModalEnvio(tipo){ 
@@ -2383,45 +2047,140 @@
       Swal.fire('Acceso restringido', 'Solo Control Interno puede enviar mensajes', 'warning');
       return;
     }
-    let personas = obtenerPersonasConGuardias();
-    let personasNotas = new Set();
-    for (let [fecha, listaNotas] of apuntes.entries()) {
-      (listaNotas || []).forEach(nota => (nota.responsables || []).forEach(nom => personasNotas.add(nom)));
+
+    const todasPersonas = getAllKnownPeopleForShare();
+    const availableYears = getAvailableYearsForShare();
+
+    if (guards.size === 0 && apuntes.size === 0 && todasPersonas.length === 0) {
+      Swal.fire('Sin datos', 'No hay guardias ni notas registradas para compartir', 'warning');
+      return;
     }
-    let todasPersonas = new Set();
-    personas.forEach(([nom]) => todasPersonas.add(nom));
-    personasNotas.forEach(nom => todasPersonas.add(nom));
-    
-    if(todasPersonas.size === 0 && apuntes.size === 0){ 
-      Swal.fire('Sin datos','No hay guardias ni notas','warning'); 
-      return; 
-    } 
-    
-    let div=document.createElement('div'); 
-    div.className='modal'; 
-    div.style.display='flex'; 
-    div.style.zIndex='17000';
-    
-    let optionsHtml = `<option value="todos">📋 Todos</option>`;
-    Array.from(todasPersonas).sort().forEach(nom => {
-      optionsHtml += `<option value="${nom.replace(/"/g,'&quot;')}">${nom}</option>`;
+
+    const div = document.createElement('div');
+    div.className = 'modal';
+    div.style.display = 'flex';
+    div.style.zIndex = '17000';
+
+    let yearOptionsHtml = `<option value="all">🗓️ Todos los años</option>`;
+    availableYears.forEach(yr => {
+      const selectedAttr = (yr === String(currentYear)) ? 'selected' : '';
+      yearOptionsHtml += `<option value="${yr}" ${selectedAttr}>📅 ${yr}</option>`;
     });
-    
-    div.innerHTML=`<div class="modal-content"><h3>${tipo==='whatsapp'?'📱 Enviar WhatsApp':'✉️ Enviar Correo'}</h3>
-      <select id="personaSelect" style="margin-bottom:12px;">${optionsHtml}</select>
-      <div style="font-size:0.7rem; color:var(--text-faint); text-align:center; margin-bottom:8px;">⬇️ Selecciona una persona para enviar SOLO sus guardias y notas, o "Todos" para enviar todo</div>
-      <div class="modal-buttons"><button id="confirmarEnvio" class="btn-primary">Enviar</button><button id="cancelarEnvio" class="btn-secondary">Cancelar</button></div></div>`; 
-    document.body.appendChild(div); 
-    
-    document.getElementById('confirmarEnvio').onclick=()=>{ 
-      let nom=document.getElementById('personaSelect').value; 
-      let msg = (nom === "todos" || !nom) ? generarMensajeTodos() : generarMensajeParaPersona(nom);
-      if(tipo==='whatsapp') window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(msg)}`,'_blank'); 
-      else window.location.href=`mailto:?subject=${encodeURIComponent('Reporte de Guardias y Notas')}&body=${encodeURIComponent(msg)}`; 
-      div.remove(); 
-      Swal.fire('Éxito',`Se abrió ${tipo==='whatsapp'?'WhatsApp':'correo'}`, 'success'); 
-    }; 
-    document.getElementById('cancelarEnvio').onclick=()=>div.remove(); 
+
+    let peopleRowsHtml = '';
+    if (todasPersonas.length === 0) {
+      peopleRowsHtml = `<div style="padding:12px; text-align:center; font-size:0.78rem; color:var(--text-faint);">No hay personas registradas (se incluirá todo según año y contenido)</div>`;
+    } else {
+      todasPersonas.forEach((nom, idx) => {
+        const safeId = `share_person_${idx}`;
+        peopleRowsHtml += `
+          <label class="share-person-row" for="${safeId}">
+            <input type="checkbox" id="${safeId}" class="share-person-cb" value="${escapeHtml(nom).replace(/"/g, '&quot;')}">
+            <span>${escapeHtml(nom)}</span>
+          </label>
+        `;
+      });
+    }
+
+    div.innerHTML = `
+      <div class="modal-content">
+        <h3>${tipo === 'whatsapp' ? '📱 Compartir por WhatsApp' : '✉️ Compartir por Correo'}</h3>
+
+        <div class="share-field-group">
+          <label class="share-field-label" for="shareYearSelect">1. Selecciona el año:</label>
+          <select id="shareYearSelect">${yearOptionsHtml}</select>
+        </div>
+
+        <div class="share-field-group">
+          <span class="share-field-label">2. Selecciona qué incluir:</span>
+          <div class="share-scope-pills" id="shareScopeGroup">
+            <button type="button" class="share-scope-btn active" data-scope="both">📋 Ambas (Guardias y Notas)</button>
+            <button type="button" class="share-scope-btn" data-scope="guards">🛡️ Solo guardias</button>
+            <button type="button" class="share-scope-btn" data-scope="notes">📝 Solo notas</button>
+          </div>
+        </div>
+
+        <div class="share-field-group">
+          <div class="share-people-toolbar">
+            <span class="share-field-label" style="margin:0;">3. Persona(s) (deja vacío para todas):</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="share-mini-link" id="shareSelectAllBtn">Todas</button>
+              <button type="button" class="share-mini-link" id="shareClearPeopleBtn">Ninguna</button>
+            </div>
+          </div>
+          <div class="share-people-list" id="sharePeopleList">${peopleRowsHtml}</div>
+          <div id="shareSelectionSummary" style="font-size:0.7rem; color:var(--text-faint); margin-top:5px;">
+            Filtro activo: Todas las personas
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button id="confirmarEnvio" class="btn-primary">Compartir</button>
+          <button id="cancelarEnvio" class="btn-secondary">Cancelar</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(div);
+
+    let selectedScope = 'both';
+    const scopeBtns = div.querySelectorAll('.share-scope-btn');
+    scopeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        scopeBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedScope = btn.getAttribute('data-scope');
+      });
+    });
+
+    const updatePeopleSummary = () => {
+      const checked = Array.from(div.querySelectorAll('.share-person-cb:checked')).map(cb => cb.value);
+      const sumEl = div.querySelector('#shareSelectionSummary');
+      if (checked.length === 0) {
+        sumEl.textContent = 'Filtro activo: Todas las personas';
+      } else if (checked.length <= 3) {
+        sumEl.textContent = `Seleccionadas (${checked.length}): ${checked.join(', ')}`;
+      } else {
+        sumEl.textContent = `Seleccionadas (${checked.length}): ${checked.slice(0, 3).join(', ')} +${checked.length - 3} más`;
+      }
+    };
+
+    div.querySelectorAll('.share-person-cb').forEach(cb => {
+      cb.addEventListener('change', updatePeopleSummary);
+    });
+
+    div.querySelector('#shareSelectAllBtn')?.addEventListener('click', () => {
+      div.querySelectorAll('.share-person-cb').forEach(cb => { cb.checked = true; });
+      updatePeopleSummary();
+    });
+
+    div.querySelector('#shareClearPeopleBtn')?.addEventListener('click', () => {
+      div.querySelectorAll('.share-person-cb').forEach(cb => { cb.checked = false; });
+      updatePeopleSummary();
+    });
+
+    div.querySelector('#confirmarEnvio').onclick = () => {
+      const checkedPeople = Array.from(div.querySelectorAll('.share-person-cb:checked')).map(cb => cb.value);
+      const yearFilter = div.querySelector('#shareYearSelect').value;
+
+      const msg = generarReporteFiltrado({
+        selectedPeople: checkedPeople,
+        yearFilter,
+        scope: selectedScope
+      });
+
+      if (tipo === 'whatsapp') {
+        window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+      } else {
+        const subjectYear = yearFilter === 'all' ? 'Todos los años' : yearFilter;
+        const subjectScope = selectedScope === 'guards' ? 'Guardias' : selectedScope === 'notes' ? 'Notas' : 'Guardias y Notas';
+        window.location.href = `mailto:?subject=${encodeURIComponent(`Hexus · ${subjectScope} (${subjectYear})`)}&body=${encodeURIComponent(msg)}`;
+      }
+      div.remove();
+      Swal.fire('Listo', `Se preparó el envío por ${tipo === 'whatsapp' ? 'WhatsApp' : 'correo'}`, 'success');
+    };
+
+    div.querySelector('#cancelarEnvio').onclick = () => div.remove();
   }
   
   async function exportarJSON(){ 
@@ -2639,9 +2398,7 @@
       apunteDropdown = crearDropdownCheckbox('apunteDropdownContainer', [], function(selected) {
         if (selected.length === 1 && personasRegistradas.has(selected[0])) {
           document.getElementById("apuntePersonPosition").value = personasRegistradas.get(selected[0]);
-        } else if (selected.length !== 1) {
-          document.getElementById("apuntePersonPosition").value = "";
-        }
+        } else if (selected.length !== 1) document.getElementById("apuntePersonPosition").value = "";
       });
     } else apunteDropdown.refresh();
     
@@ -3072,7 +2829,6 @@
     if (perfil === 'control-interno') {
       const existingAuth = getStoredCiAuth();
 
-      // Primera conexión: establecer contraseña maestra cifrada
       if (!existingAuth) {
         const newPwd = document.getElementById("newCiPassword").value;
         const confirmPwd = document.getElementById("confirmCiPassword").value;
@@ -3116,7 +2872,6 @@
         return;
       }
 
-      // Conexiones posteriores: validar hash SHA-256
       const pass = document.getElementById("authPassword").value;
       const pwdInp = document.getElementById("authPassword");
       const computedHash = await hashPasswordWithSalt(pass, existingAuth.salt);
