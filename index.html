@@ -1585,9 +1585,395 @@
   const MINUTOS_SESION = 10, TIEMPO_INACTIVIDAD = MINUTOS_SESION * 60 * 1000;
   let tiempoRestante = MINUTOS_SESION * 60, temporizadorInactividad = null, temporizadorReloj = null;
 
+  // ==================== ESTADO GLOBAL DE DATOS ====================
+  let guards = new Map();
+  let horarios = new Map();
+  let apuntes = new Map();
+  let personasRegistradas = new Map();
+  let currentView = 'month';
+  let currentYear = new Date().getFullYear();
+  let currentMonth = new Date().getMonth();
+  let currentSelectedDate = '';
+  let currentEditOriginalDate = null;
+  let currentEditGuardiaId = null;
+  let currentApunteOriginalDate = null;
+  let currentEditApunteId = null;
+
   function generarId() {
     return 'ev_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 8);
   }
+
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // ==================== PERSISTENCIA LOCAL ====================
+  function saveToLocal() {
+    try {
+      const payload = {
+        version: '2.0',
+        guards: Array.from(guards.entries()),
+        horarios: Array.from(horarios.entries()),
+        apuntes: Array.from(apuntes.entries())
+      };
+      localStorage.setItem('guardiasApp', JSON.stringify(payload));
+    } catch (e) {
+      console.error('Error al guardar guardiasApp:', e);
+    }
+  }
+
+  function loadFromLocal() {
+    try {
+      const raw = localStorage.getItem('guardiasApp');
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+
+      guards.clear();
+      horarios.clear();
+      apuntes.clear();
+
+      const legacyHorarios = new Map();
+      if (Array.isArray(data.horarios)) {
+        for (const entry of data.horarios) {
+          if (Array.isArray(entry) && entry.length >= 2) {
+            horarios.set(String(entry[0]), entry[1]);
+            legacyHorarios.set(String(entry[0]), entry[1]);
+          }
+        }
+      }
+
+      if (Array.isArray(data.guards)) {
+        for (const entry of data.guards) {
+          if (!Array.isArray(entry) || entry.length < 2) continue;
+          const f = String(entry[0]);
+          const norm = normalizarGuardsEntry(entry[1], legacyHorarios.get(f));
+          if (norm.length > 0) guards.set(f, norm);
+        }
+      }
+
+      if (Array.isArray(data.apuntes)) {
+        for (const entry of data.apuntes) {
+          if (!Array.isArray(entry) || entry.length < 2) continue;
+          const f = String(entry[0]);
+          const norm = normalizarApuntesEntry(entry[1]);
+          if (norm.length > 0) apuntes.set(f, norm);
+        }
+      }
+    } catch (e) {
+      console.error('Error al cargar guardiasApp:', e);
+    }
+  }
+
+  function guardarPersonas() {
+    try {
+      localStorage.setItem('personasRegistradas', JSON.stringify(Array.from(personasRegistradas.entries())));
+    } catch (e) {
+      console.error('Error al guardar personas:', e);
+    }
+  }
+
+  function cargarPersonas() {
+    try {
+      const raw = localStorage.getItem('personasRegistradas');
+      if (!raw) return;
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return;
+      personasRegistradas.clear();
+      for (const entry of arr) {
+        if (Array.isArray(entry) && entry[0]) {
+          personasRegistradas.set(String(entry[0]), entry[1] ? String(entry[1]) : '');
+        }
+      }
+    } catch (e) {
+      console.error('Error al cargar personas:', e);
+    }
+  }
+
+  // ==================== CRUD GUARDIAS Y APUNTES ====================
+  function saveGuardiaWithOptionalMove(originalDate, guardiaId, newDate, nombres, position, color, entrada, salida) {
+    if (!isSaturday(newDate)) {
+      alert(`❌ ${newDate} NO es sábado (es ${getDayOfWeekSpanish(newDate)}).`);
+      return;
+    }
+    let existing = null;
+    if (originalDate && guardiaId) {
+      existing = findGuardiaById(originalDate, guardiaId);
+    }
+
+    const history = existing && Array.isArray(existing.history) ? [...existing.history] : [];
+    if (existing && originalDate && originalDate !== newDate) {
+      history.push({
+        type: 'movimiento',
+        previousDate: originalDate,
+        previousPerson: (existing.personNames || []).join(', '),
+        previousPosition: existing.position || '',
+        newDate: newDate,
+        newPerson: (nombres || []).join(', '),
+        changedAt: new Date().toISOString(),
+        description: `Movimiento ${originalDate} → ${newDate}`
+      });
+    } else if (existing) {
+      const prevNames = (existing.personNames || []).join(', ');
+      const newNames = (nombres || []).join(', ');
+      if (prevNames !== newNames || existing.position !== position || existing.color !== color ||
+          existing.entrada !== entrada || existing.salida !== salida) {
+        history.push({
+          type: 'edicion',
+          previousDate: originalDate || newDate,
+          previousPerson: prevNames,
+          previousPosition: existing.position || '',
+          newDate: newDate,
+          newPerson: newNames,
+          changedAt: new Date().toISOString(),
+          description: 'Edición de datos de la guardia'
+        });
+      }
+    }
+
+    const guardiaObj = {
+      id: existing && existing.id ? existing.id : generarId(),
+      personNames: Array.isArray(nombres) && nombres.length ? nombres.map(String) : ['Sin responsable'],
+      position: position || 'Sin especificar',
+      color: color || '#3b82f6',
+      entrada: entrada || null,
+      salida: salida || null,
+      history
+    };
+
+    if (originalDate && guardiaId && originalDate !== newDate) {
+      const listaOld = getGuardiasDelDia(originalDate).filter(g => g.id !== guardiaId);
+      if (listaOld.length === 0) guards.delete(originalDate);
+      else guards.set(originalDate, listaOld);
+    }
+
+    const listaNew = getGuardiasDelDia(newDate).filter(g => g.id !== guardiaObj.id);
+    listaNew.push(guardiaObj);
+    guards.set(newDate, listaNew);
+
+    if (entrada && salida) {
+      horarios.set(newDate, { entrada, salida });
+    }
+
+    saveToLocal();
+    renderCurrentView();
+  }
+
+  function removeGuardia(fecha, guardiaId) {
+    if (!fecha || !guardiaId) return;
+    const lista = getGuardiasDelDia(fecha).filter(g => g.id !== guardiaId);
+    if (lista.length === 0) guards.delete(fecha);
+    else guards.set(fecha, lista);
+    saveToLocal();
+    renderCurrentView();
+  }
+
+  function saveApunteWithOptionalMove(originalDate, apunteId, newDate, titulo, texto, responsables, puesto, eH, eM, sH, sM, color) {
+    let existing = null;
+    if (originalDate && apunteId) {
+      existing = findApunteById(originalDate, apunteId);
+    }
+
+    let horario = 'Sin horario';
+    if (eH && eM && sH && sM) {
+      horario = `${eH}:${eM} - ${sH}:${sM}`;
+    }
+
+    const apunteObj = {
+      id: existing && existing.id ? existing.id : generarId(),
+      titulo: titulo || '(Sin título)',
+      texto: texto || '',
+      fechaCreacion: existing && existing.fechaCreacion ? existing.fechaCreacion : new Date().toLocaleString('es-MX'),
+      responsables: Array.isArray(responsables) ? responsables.map(String) : [],
+      puesto: puesto || 'Sin puesto',
+      horario,
+      color: color || '#f59e0b',
+      fechaOriginal: existing ? (existing.fechaOriginal || originalDate) : null
+    };
+
+    if (originalDate && apunteId && originalDate !== newDate) {
+      const listaOld = getApuntesDelDia(originalDate).filter(a => a.id !== apunteId);
+      if (listaOld.length === 0) apuntes.delete(originalDate);
+      else apuntes.set(originalDate, listaOld);
+    }
+
+    const listaNew = getApuntesDelDia(newDate).filter(a => a.id !== apunteObj.id);
+    listaNew.push(apunteObj);
+    apuntes.set(newDate, listaNew);
+
+    saveToLocal();
+    renderCurrentView();
+  }
+
+  function removeApunte(fecha, apunteId) {
+    if (!fecha || !apunteId) return;
+    const lista = getApuntesDelDia(fecha).filter(a => a.id !== apunteId);
+    if (lista.length === 0) apuntes.delete(fecha);
+    else apuntes.set(fecha, lista);
+    saveToLocal();
+    renderCurrentView();
+  }
+
+  // ==================== SELECTORES DE HORA ====================
+  function llenarSelectoresHorario(eH, eM, sH, sM) {
+    const fill = (selId, max, val, emptyLabel) => {
+      const sel = document.getElementById(selId);
+      if (!sel) return;
+      sel.innerHTML = '';
+      const empty = document.createElement('option');
+      empty.value = '';
+      empty.textContent = emptyLabel;
+      sel.appendChild(empty);
+      for (let i = 0; i <= max; i++) {
+        const v = String(i).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        if (val && val === v) opt.selected = true;
+        sel.appendChild(opt);
+      }
+    };
+    fill('horaEntradaH', 23, eH, 'H');
+    fill('horaEntradaM', 59, eM, 'M');
+    fill('horaSalidaH', 23, sH, 'H');
+    fill('horaSalidaM', 59, sM, 'M');
+  }
+
+  function llenarSelectoresApunte(eH, eM, sH, sM) {
+    const fill = (selId, max, val, emptyLabel) => {
+      const sel = document.getElementById(selId);
+      if (!sel) return;
+      sel.innerHTML = '';
+      const empty = document.createElement('option');
+      empty.value = '';
+      empty.textContent = emptyLabel;
+      sel.appendChild(empty);
+      for (let i = 0; i <= max; i++) {
+        const v = String(i).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        if (val && val === v) opt.selected = true;
+        sel.appendChild(opt);
+      }
+    };
+    fill('apunteHoraEntradaH', 23, eH, 'H');
+    fill('apunteHoraEntradaM', 59, eM, 'M');
+    fill('apunteHoraSalidaH', 23, sH, 'H');
+    fill('apunteHoraSalidaM', 59, sM, 'M');
+  }
+
+  function validarHorario(eH, eM, sH, sM) {
+    if (!eH || !eM || !sH || !sM) return true;
+    const eTot = parseInt(eH, 10) * 60 + parseInt(eM, 10);
+    const sTot = parseInt(sH, 10) * 60 + parseInt(sM, 10);
+    return sTot > eTot;
+  }
+
+  // ==================== GESTIÓN DE PERSONAS ====================
+  function actualizarListaPersonasModal() {
+    const cont = document.getElementById('listaPersonasContainer');
+    if (!cont) return;
+    if (personasRegistradas.size === 0) {
+      cont.innerHTML = '<div style="text-align:center; color:var(--text-faint); padding:12px;">No hay personas registradas</div>';
+      return;
+    }
+    let html = '';
+    for (const [nombre, puesto] of personasRegistradas.entries()) {
+      html += `<div class="persona-item">
+        <div class="persona-info" onclick="editarPersonaInline(this, '${escapeHtml(nombre).replace(/'/g, "\\'")}')">
+          <div class="persona-nombre">${escapeHtml(nombre)}</div>
+          <div class="persona-puesto">${escapeHtml(puesto || 'Sin puesto')}</div>
+        </div>
+        <button class="btn-eliminar-persona" onclick="eliminarPersona('${escapeHtml(nombre).replace(/'/g, "\\'")}')">Eliminar</button>
+      </div>`;
+    }
+    cont.innerHTML = html;
+  }
+
+  function abrirModalPersonas(origen) {
+    window._modalOrigen = origen || null;
+    document.getElementById('nuevaPersonaNombre').value = '';
+    document.getElementById('nuevaPersonaPuesto').value = '';
+    actualizarListaPersonasModal();
+    document.getElementById('personasModal').style.display = 'flex';
+  }
+
+  function cerrarModalPersonas() {
+    document.getElementById('personasModal').style.display = 'none';
+    if (guardiaDropdown) guardiaDropdown.refresh();
+    if (apunteDropdown) apunteDropdown.refresh();
+  }
+
+  function agregarNuevaPersona() {
+    const nombre = document.getElementById('nuevaPersonaNombre').value.trim();
+    const puesto = document.getElementById('nuevaPersonaPuesto').value.trim();
+    if (!nombre) {
+      alert('Escriba el nombre de la persona');
+      return;
+    }
+    personasRegistradas.set(nombre, puesto || '');
+    guardarPersonas();
+    document.getElementById('nuevaPersonaNombre').value = '';
+    document.getElementById('nuevaPersonaPuesto').value = '';
+    actualizarListaPersonasModal();
+    if (guardiaDropdown) guardiaDropdown.refresh();
+    if (apunteDropdown) apunteDropdown.refresh();
+  }
+
+  function eliminarPersona(nombre) {
+    if (!confirm(`¿Eliminar a "${nombre}" de la lista de personas?`)) return;
+    personasRegistradas.delete(nombre);
+    guardarPersonas();
+    actualizarListaPersonasModal();
+    if (guardiaDropdown) guardiaDropdown.refresh();
+    if (apunteDropdown) apunteDropdown.refresh();
+  }
+
+  function editarPersonaInline(el, nombreOriginal) {
+    if (soloLectura) return;
+    const item = el.closest('.persona-item');
+    if (!item) return;
+    const puestoActual = personasRegistradas.get(nombreOriginal) || '';
+    item.innerHTML = `
+      <div style="flex:1;">
+        <input class="input-editar-nombre" type="text" value="${escapeHtml(nombreOriginal)}" />
+        <input class="input-editar-puesto" type="text" value="${escapeHtml(puestoActual)}" placeholder="Puesto / Rol" />
+      </div>
+      <button class="btn-primary" style="padding:4px 12px; font-size:0.7rem;" onclick="guardarEdicionPersona(this, '${escapeHtml(nombreOriginal).replace(/'/g, "\\'")}')">Guardar</button>
+      <button class="btn-secondary" style="padding:4px 12px; font-size:0.7rem;" onclick="actualizarListaPersonasModal()">Cancelar</button>
+    `;
+  }
+
+  function guardarEdicionPersona(btn, nombreOriginal) {
+    const item = btn.closest('.persona-item');
+    if (!item) return;
+    const nuevoNombre = item.querySelector('.input-editar-nombre').value.trim();
+    const nuevoPuesto = item.querySelector('.input-editar-puesto').value.trim();
+    if (!nuevoNombre) {
+      alert('El nombre no puede quedar vacío');
+      return;
+    }
+    if (nuevoNombre !== nombreOriginal) {
+      personasRegistradas.delete(nombreOriginal);
+    }
+    personasRegistradas.set(nuevoNombre, nuevoPuesto || '');
+    guardarPersonas();
+    actualizarListaPersonasModal();
+    if (guardiaDropdown) guardiaDropdown.refresh();
+    if (apunteDropdown) apunteDropdown.refresh();
+  }
+
+  window.eliminarPersona = eliminarPersona;
+  window.editarPersonaInline = editarPersonaInline;
+  window.guardarEdicionPersona = guardarEdicionPersona;
+  window.actualizarListaPersonasModal = actualizarListaPersonasModal;
   
   function actualizarReloj(){ let t=document.getElementById('timerText'); if(t){ let m=Math.floor(tiempoRestante/60),s=tiempoRestante%60; t.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; let div=document.getElementById('sessionTimer'); if(div){ if(tiempoRestante<=10) div.classList.add('critical'); else if(tiempoRestante<=30) div.classList.add('warning'); else div.classList.remove('warning','critical'); } } }
   function iniciarContadorReloj(){ if(temporizadorReloj) clearInterval(temporizadorReloj); tiempoRestante=MINUTOS_SESION*60; actualizarReloj(); temporizadorReloj=setInterval(()=>{ if(tiempoRestante>0 && perfilActual){ tiempoRestante--; actualizarReloj(); } },1000); }
@@ -2374,6 +2760,9 @@
 
           guardarPersonas();
           saveToLocal();
+          if (guardiaDropdown) guardiaDropdown.refresh();
+          if (apunteDropdown) apunteDropdown.refresh();
+          actualizarListaPersonasModal();
           renderCurrentView();
 
           let msg = `Datos reemplazados. Cargados: ${agregados} guardias, ${notasAgregadas} notas, ${personasAgregadas} personas`;
