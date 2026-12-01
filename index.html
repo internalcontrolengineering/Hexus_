@@ -5,6 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
   <title>Hexus · Gestión de Guardias</title>
   <style>
+    :root {
+      --bg-page: linear-gradient(145deg, #eef2fa 0%, #e2e9f2 100%);
+      --bg-solid: #eef2fa;
+      --surface: #ffffff;
+      --surface-soft: #f8fbfe;
+      --surface-alt: #f5faff;
+      --surface-pill: #eef3fc;
+      --surface-badge: #eef5fc;
+      --border: #dce9f2;
+      --border-input: #cde1f0;
+      --border-cell: #e8f0f8;
+      --text-primary: #0a3a5c;
+      --text-brand: #1a5d8c;
+      --text-sec: #2c6288;
+      --text-muted: #4a7a9e;
+      --text-faint: #6f8aaa;
+      --shadow-app: 0 25px 45px -12px rgba(0, 40, 80, 0.25);
+      --input-bg: #ffffff;
+      --hover-cell: #fafdff;
+    }
+
+    html.dark {
+      --bg-page: radial-gradient(1200px 800px at 20% 0%, #181b21, transparent 60%), radial-gradient(1000px 700px at 100% 100%, #101216, transparent 55%), #14161b;
+      --bg-solid: #14161b;
+      --surface: #1e2229;
+      --surface-soft: #252a33;
+      --surface-alt: #232831;
+      --surface-pill: #2a303b;
+      --surface-badge: #262c36;
+      --border: #323946;
+      --border-input: #3c4454;
+      --border-cell: #2c333f;
+      --text-primary: #f5f5f7;
+      --text-brand: #4da3ff;
+      --text-sec: #b0b8c8;
+      --text-muted: #98989d;
+      --text-faint: #7d8594;
+      --shadow-app: 0 25px 45px -12px rgba(0, 0, 0, 0.65);
+      --input-bg: #181b21;
+      --hover-cell: #272c36;
+    }
+
     * {
       margin: 0;
       padding: 0;
@@ -12,32 +54,44 @@
     }
 
     body {
-      background: linear-gradient(145deg, #eef2fa 0%, #e2e9f2 100%);
+      background: var(--bg-page);
+      background-color: var(--bg-solid);
+      color: var(--text-primary);
       font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'BlinkMacSystemFont', 'Roboto', sans-serif;
       padding: 0.75rem;
       min-height: 100vh;
+      transition: background .6s ease, background-color .6s ease, color .5s ease;
     }
 
     .app {
       max-width: 1440px;
       margin: 0 auto;
-      background: #ffffff;
+      background: var(--surface);
       border-radius: 1.5rem;
-      box-shadow: 0 25px 45px -12px rgba(0, 40, 80, 0.25);
-      overflow: hidden;
-      transition: all 0.2s;
-      border: 1px solid rgba(30, 80, 120, 0.12);
+      box-shadow: var(--shadow-app);
+      overflow: visible;
+      transition: background .6s ease, box-shadow .5s ease, border-color .5s ease;
+      border: 1px solid var(--border);
     }
 
     .header {
       padding: 0.875rem 1rem;
-      background: #ffffff;
+      background: var(--surface);
       border-bottom: 2px solid #1a5d8c;
+      border-radius: 1.5rem 1.5rem 0 0;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
+      transition: background .6s ease, border-color .5s ease;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-left: auto;
     }
 
     .logo-area {
@@ -55,40 +109,131 @@
       font-size: 1.2rem;
       font-weight: 700;
       letter-spacing: -0.3px;
-      color: #0a3a5c;
-      background: none;
-      -webkit-text-fill-color: initial;
+      color: var(--text-primary);
+      transition: color .5s ease;
     }
     .logo-area p {
       font-size: 0.6rem;
       font-weight: 500;
-      color: #2c6e9e;
+      color: var(--text-brand);
       margin-top: 0.1rem;
       letter-spacing: 0.3px;
+      transition: color .5s ease;
+    }
+
+    /* Botón de engrane y desplegable de tema */
+    .settings-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+    .btn-gear {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--surface-pill);
+      border: 1px solid var(--border-input);
+      color: var(--text-brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background .4s ease, border-color .4s ease, color .4s ease, transform .35s cubic-bezier(.34,1.56,.64,1);
+    }
+    .btn-gear:hover {
+      background: #1a5d8c;
+      color: #ffffff;
+      border-color: #1a5d8c;
+      transform: rotate(45deg);
+    }
+    .btn-gear svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+    .settings-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 205px;
+      background: var(--surface);
+      border: 1px solid var(--border-input);
+      border-radius: 1rem;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.22);
+      padding: 6px;
+      z-index: 25000;
+      animation: dropIn .22s cubic-bezier(.2,.8,.2,1);
+    }
+    .settings-dropdown.open {
+      display: block;
+    }
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-6px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .settings-dropdown-title {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-faint);
+      padding: 6px 10px 4px;
+    }
+    .theme-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 0.7rem;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease;
+    }
+    .theme-option:hover {
+      background: var(--surface-pill);
+    }
+    .theme-option.active {
+      background: #1a5d8c;
+      color: #ffffff;
+    }
+    .theme-option .check-mark {
+      font-size: 0.75rem;
+      opacity: 0;
+    }
+    .theme-option.active .check-mark {
+      opacity: 1;
     }
 
     .profile-badge {
       display: flex;
       align-items: center;
       gap: 0.8rem;
-      background: #eef5fc;
+      background: var(--surface-badge);
       padding: 0.3rem 1rem;
       border-radius: 2rem;
-      border: 1px solid #cde1f0;
+      border: 1px solid var(--border-input);
+      transition: background .5s ease, border-color .5s ease;
     }
     .profile-badge span {
       font-size: 0.75rem;
       font-weight: 500;
-      color: #1a5d8c;
+      color: var(--text-brand);
     }
     .btn-change-profile {
-      background: #ffffff;
-      border: 1px solid #bdd4e8;
+      background: var(--surface);
+      border: 1px solid var(--border-input);
       padding: 0.2rem 0.8rem;
       border-radius: 2rem;
       font-size: 0.65rem;
       font-weight: 600;
-      color: #1a5d8c;
+      color: var(--text-brand);
       cursor: pointer;
       transition: all 0.2s;
     }
@@ -104,15 +249,17 @@
       flex-wrap: wrap;
       align-items: center;
       padding: 0.875rem 1rem;
-      background: #ffffff;
-      border-bottom: 1px solid #e2edf6;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      transition: background .6s ease, border-color .5s ease;
     }
 
     .view-toggle {
       display: flex;
-      background: #eef3fc;
+      background: var(--surface-pill);
       border-radius: 48px;
       padding: 0.2rem;
+      transition: background .5s ease;
     }
     .view-btn {
       border: none;
@@ -121,7 +268,7 @@
       border-radius: 40px;
       font-weight: 600;
       font-size: 0.7rem;
-      color: #2c6288;
+      color: var(--text-sec);
       cursor: pointer;
       transition: 0.2s;
       white-space: nowrap;
@@ -133,18 +280,18 @@
     }
 
     .year-picker, .month-nav button, .month-nav span {
-      background: white;
-      border: 1px solid #cde1f0;
+      background: var(--surface);
+      border: 1px solid var(--border-input);
       border-radius: 2rem;
       padding: 0.35rem 0.8rem;
       font-size: 0.75rem;
       font-weight: 500;
-      color: #1a5d8c;
+      color: var(--text-brand);
       cursor: pointer;
-      transition: 0.2s;
+      transition: background .5s ease, border-color .5s ease, color .5s ease;
     }
     .year-picker:hover, .month-nav button:hover {
-      background: #eef5fc;
+      background: var(--surface-badge);
       border-color: #1a5d8c;
     }
     .month-nav {
@@ -154,7 +301,7 @@
       flex-wrap: wrap;
     }
     .month-nav span {
-      background: #f8fbfe;
+      background: var(--surface-soft);
       cursor: default;
     }
     .btn-primary-action {
@@ -177,47 +324,50 @@
 
     .calendar-container {
       padding: 1rem;
-      background: #ffffff;
+      background: var(--surface);
+      transition: background .6s ease;
     }
     .calendar-grid {
-      background: white;
+      background: var(--surface);
       border-radius: 1rem;
-      border: 1px solid #dce9f2;
+      border: 1px solid var(--border);
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      transition: background .6s ease, border-color .5s ease;
     }
     .weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      background: #f5faff;
+      background: var(--surface-alt);
       padding: 0.6rem 0.3rem;
       font-weight: 700;
       font-size: 0.65rem;
       text-transform: uppercase;
       letter-spacing: 0.3px;
-      color: #1a5d8c;
-      border-bottom: 1px solid #dce9f2;
+      color: var(--text-brand);
+      border-bottom: 1px solid var(--border);
       text-align: center;
+      transition: background .6s ease, color .5s ease, border-color .5s ease;
     }
     .days-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
     }
     .day-cell {
-      border: 1px solid #e8f0f8;
+      border: 1px solid var(--border-cell);
       min-height: 95px;
       padding: 0.4rem;
-      background: white;
-      transition: all 0.15s ease;
+      background: var(--surface);
+      transition: background .5s ease, border-color .5s ease;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 3px;
     }
     .day-cell:hover {
-      background: #fafdff;
+      background: var(--hover-cell);
       box-shadow: inset 0 0 0 1px #1a5d8c20;
-      border-color: #bdd4e8;
+      border-color: var(--border-input);
     }
     .day-header-row {
       display: flex;
@@ -234,21 +384,23 @@
       line-height: 24px;
       text-align: center;
       border-radius: 30px;
-      background: #eef3fc;
-      color: #1a5d8c;
+      background: var(--surface-pill);
+      color: var(--text-brand);
+      transition: background .5s ease, color .5s ease;
     }
     .other-month .day-number {
-      color: #9bb7d0;
-      background: #f8fbfe;
+      color: var(--text-faint);
+      background: var(--surface-soft);
+      opacity: 0.6;
     }
     .day-quick-add {
       display: flex;
       gap: 2px;
     }
     .quick-btn {
-      background: #eef3fc;
-      color: #1a5d8c;
-      border: 1px solid #cde1f0;
+      background: var(--surface-pill);
+      color: var(--text-brand);
+      border: 1px solid var(--border-input);
       border-radius: 12px;
       padding: 1px 6px;
       font-size: 0.58rem;
@@ -265,6 +417,11 @@
       color: #c26b1a;
       border-color: #f5d0a9;
     }
+    html.dark .quick-btn.nota {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
     .quick-btn.nota:hover {
       background: #c26b1a;
       color: white;
@@ -272,7 +429,7 @@
     .guardia-item-block {
       border-radius: 10px;
       padding: 3px 5px;
-      background: #eef3fc;
+      background: var(--surface-pill);
       border-left: 3px solid #1a5d8c;
       cursor: pointer;
       transition: 0.1s;
@@ -286,16 +443,16 @@
       font-weight: 600;
       text-align: center;
       word-break: break-word;
-      color: #1a5d8c;
+      color: var(--text-primary);
       line-height: 1.2;
     }
     .saturday-badge {
       font-size: 0.58rem;
-      background: #e2edf8;
+      background: var(--surface-badge);
       border-radius: 12px;
       padding: 3px 5px;
       text-align: center;
-      color: #1a5d8c;
+      color: var(--text-brand);
       font-weight: 600;
     }
     .apunte-badge {
@@ -312,6 +469,9 @@
       line-height: 1.2;
       transition: 0.1s;
     }
+    html.dark .apunte-badge {
+      color: #fbbf24;
+    }
     .apunte-badge:hover {
       filter: brightness(0.96);
       transform: translateY(-1px);
@@ -326,6 +486,10 @@
       color: #0a5e3e;
       font-weight: 600;
     }
+    html.dark .horario-badge {
+      background: rgba(0,0,0,0.35);
+      color: #34d399;
+    }
 
     .year-view-grid {
       display: grid;
@@ -333,21 +497,25 @@
       gap: 1rem;
     }
     .month-card {
-      background: white;
+      background: var(--surface);
       border-radius: 1rem;
       padding: 0.7rem;
-      border: 1px solid #dce9f2;
-      transition: 0.1s;
+      border: 1px solid var(--border);
+      transition: background .6s ease, border-color .5s ease;
     }
     .month-title {
       font-weight: 700;
       padding: 0.5rem;
-      background: #eef5fc;
+      background: var(--surface-badge);
       border-radius: 0.8rem;
       margin-bottom: 10px;
       text-align: center;
-      color: #1a5d8c;
+      color: var(--text-brand);
       font-size: 0.75rem;
+    }
+    .year-sat-row {
+      background: var(--surface-soft);
+      color: var(--text-primary);
     }
 
     .modal {
@@ -357,57 +525,48 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(0, 30, 60, 0.55);
+      background: rgba(0, 20, 40, 0.65);
       backdrop-filter: blur(6px);
       align-items: center;
       justify-content: center;
       padding: 1rem;
     }
-    #personasModal {
-      z-index: 16000 !important;
-    }
-    #apunteModal {
-      z-index: 15000;
-    }
-    #guardiaModal {
-      z-index: 15000;
-    }
-    #historyModal {
-      z-index: 15000;
-    }
-    #dayActionsModal {
-      z-index: 14500;
-    }
-    #clearDataModal {
-      z-index: 17000 !important;
-    }
+    #personasModal { z-index: 16000 !important; }
+    #apunteModal { z-index: 15000; }
+    #guardiaModal { z-index: 15000; }
+    #historyModal { z-index: 15000; }
+    #dayActionsModal { z-index: 14500; }
+    #clearDataModal { z-index: 17000 !important; }
 
     .modal-content {
-      background: white;
+      background: var(--surface);
+      color: var(--text-primary);
       max-width: 560px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
       border-radius: 1.5rem;
       padding: 1.5rem;
-      box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.45);
       border-top: 5px solid #1a5d8c;
+      transition: background .5s ease, color .5s ease;
     }
     .modal-content h3 {
       font-size: 1.2rem;
       font-weight: 700;
-      color: #0a3a5c;
+      color: var(--text-primary);
       margin-bottom: 1rem;
     }
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
       margin: 6px 0;
-      border: 1px solid #cde1f0;
+      border: 1px solid var(--border-input);
       border-radius: 50px;
       font-size: 0.85rem;
-      transition: 0.2s;
-      background: white;
+      transition: background .4s ease, border-color .3s ease, color .4s ease;
+      background: var(--input-bg);
+      color: var(--text-primary);
     }
     textarea {
       border-radius: 1rem;
@@ -419,7 +578,7 @@
     input:focus, select:focus, textarea:focus {
       border-color: #1a5d8c;
       outline: none;
-      box-shadow: 0 0 0 3px rgba(26,93,140,0.1);
+      box-shadow: 0 0 0 3px rgba(26,93,140,0.2);
     }
     .time-select-group {
       display: flex;
@@ -456,8 +615,8 @@
       transform: translateY(-1px);
     }
     .btn-secondary {
-      background: #eef3fc;
-      color: #1a5d8c;
+      background: var(--surface-pill);
+      color: var(--text-brand);
     }
     .btn-danger {
       background: #fee9e8;
@@ -487,13 +646,13 @@
       justify-content: space-between;
       width: 100%;
       padding: 10px 14px;
-      background: white;
-      border: 1px solid #cde1f0;
+      background: var(--input-bg);
+      border: 1px solid var(--border-input);
       border-radius: 50px;
       cursor: pointer;
       transition: 0.2s;
       font-size: 0.85rem;
-      color: #1a5d8c;
+      color: var(--text-brand);
       min-height: 48px;
       gap: 8px;
     }
@@ -527,7 +686,7 @@
       white-space: nowrap;
       font-weight: 500;
       font-size: 0.8rem;
-      color: #0a3a5c;
+      color: var(--text-primary);
     }
     .dropdown-checkbox-body {
       display: none;
@@ -535,14 +694,14 @@
       top: calc(100% + 4px);
       left: 0;
       right: 0;
-      background: white;
-      border: 1px solid #cde1f0;
+      background: var(--surface);
+      border: 1px solid var(--border-input);
       border-radius: 1rem;
       padding: 8px;
       max-height: 200px;
       overflow-y: auto;
       z-index: 100;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
     }
     .dropdown-checkbox-body.open {
       display: block;
@@ -557,7 +716,7 @@
       transition: background 0.15s;
     }
     .dropdown-checkbox-body .checkbox-item:hover {
-      background: #eef3fc;
+      background: var(--surface-pill);
     }
     .dropdown-checkbox-body .checkbox-item input[type="checkbox"] {
       width: 18px;
@@ -572,36 +731,19 @@
       flex: 1;
       cursor: pointer;
       font-size: 0.85rem;
-      color: #1a3a5c;
+      color: var(--text-primary);
       padding: 4px 0;
     }
     .dropdown-checkbox-body .checkbox-item .puesto-label {
       font-size: 0.65rem;
-      color: #6f8aaa;
+      color: var(--text-faint);
       margin-left: 4px;
     }
     .dropdown-checkbox-body .no-options {
       padding: 16px;
       text-align: center;
-      color: #6f8aaa;
+      color: var(--text-faint);
       font-size: 0.85rem;
-    }
-
-    @media (max-width: 480px) {
-      .dropdown-checkbox-header {
-        font-size: 0.75rem;
-        padding: 8px 12px;
-        min-height: 42px;
-      }
-      .dropdown-checkbox-header .selected-names {
-        font-size: 0.7rem;
-      }
-      .dropdown-checkbox-body .checkbox-item {
-        padding: 6px 8px;
-      }
-      .dropdown-checkbox-body .checkbox-item label {
-        font-size: 0.78rem;
-      }
     }
 
     footer {
@@ -610,10 +752,12 @@
       gap: 0.8rem;
       align-items: center;
       padding: 0.8rem 1rem;
-      background: #fafdff;
-      border-top: 1px solid #dce9f2;
+      background: var(--surface-soft);
+      border-top: 1px solid var(--border);
+      border-radius: 0 0 1.5rem 1.5rem;
       font-size: 0.7rem;
-      color: #4a7a9e;
+      color: var(--text-muted);
+      transition: background .6s ease, border-color .5s ease, color .5s ease;
     }
     .action-buttons {
       display: flex;
@@ -626,14 +770,14 @@
       border-radius: 30px;
       font-size: 0.65rem;
       font-weight: 500;
-      background: #eef3fc;
-      color: #1a5d8c;
+      background: var(--surface-pill);
+      color: var(--text-brand);
       cursor: pointer;
-      border: 1px solid #cde1f0;
+      border: 1px solid var(--border-input);
       transition: 0.2s;
     }
     .action-btn:hover {
-      background: #e2edf8;
+      background: var(--surface-badge);
       transform: translateY(-1px);
     }
     .action-btn.whatsapp { background: #e1f5e8; color: #0c6b4b; border-color: #b8e0ce; }
@@ -642,18 +786,13 @@
     .action-btn.email:hover { background: #fce6e4; }
     .action-btn.danger { background: #fee9e8; color: #bc1c2e; border-color: #fcd5d0; }
     .action-btn.danger:hover { background: #fcd5d0; }
-    .action-btn.export { background: #e8f0fe; color: #1a5d8c; border-color: #cde1f0; }
-    .action-btn.export:hover { background: #d4e4fc; }
+    .action-btn.export { background: var(--surface-pill); color: var(--text-brand); border-color: var(--border-input); }
     
-    .action-btn.visible-control-interno {
-      display: inline-block;
-    }
-    .action-btn.hidden-visitante {
-      display: none;
-    }
+    .action-btn.visible-control-interno { display: inline-block; }
+    .action-btn.hidden-visitante { display: none; }
 
     .history-list {
-      background: #fafdff;
+      background: var(--surface-soft);
       border-radius: 1rem;
       padding: 0.8rem;
       max-height: 300px;
@@ -661,8 +800,8 @@
       margin-top: 10px;
     }
     .badge-change {
-      background: #eef3fc;
-      color: #1a5d8c;
+      background: var(--surface-pill);
+      color: var(--text-brand);
       padding: 2px 8px;
       border-radius: 30px;
       font-size: 0.65rem;
@@ -672,11 +811,11 @@
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-      background: #fafdff;
+      background: var(--surface-soft);
       border-radius: 1rem;
       padding: 10px 12px;
       margin-bottom: 8px;
-      border: 1px solid #dce9f2;
+      border: 1px solid var(--border);
     }
     @media (min-width: 480px) {
       .persona-item {
@@ -691,7 +830,7 @@
       transition: background 0.2s;
     }
     .persona-info:hover {
-      background-color: #eef3fc;
+      background-color: var(--surface-pill);
       border-radius: 0.8rem;
       padding-left: 6px;
     }
@@ -702,11 +841,12 @@
     }
     .persona-puesto {
       font-size: 0.7rem;
-      color: #2c6e9e;
+      color: var(--text-brand);
       cursor: pointer;
     }
     .btn-eliminar-persona {
       background: #fee9e8;
+      color: #bc1c2e;
       padding: 4px 12px;
       border-radius: 2rem;
       font-size: 0.7rem;
@@ -717,13 +857,14 @@
       background: #fcd5d0;
     }
 
+    /* LOGIN & REGISTRO INICIAL */
     .login-modal {
       position: fixed;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(0, 35, 70, 0.85);
+      background: rgba(0, 25, 50, 0.82);
       backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
@@ -732,26 +873,61 @@
       padding: 1rem;
     }
     .login-card {
-      background: white;
+      background: var(--surface);
+      color: var(--text-primary);
       border-radius: 1.5rem;
-      padding: 1.5rem;
-      width: 90%;
-      max-width: 420px;
+      padding: 1.6rem;
+      width: 92%;
+      max-width: 430px;
       text-align: center;
-      box-shadow: 0 40px 60px -20px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 40px 60px -20px rgba(0, 0, 0, 0.45);
       border-top: 6px solid #1a5d8c;
+      transition: background .5s ease, color .5s ease;
     }
     .login-card img {
-      width: 80px;
-      margin-bottom: 1rem;
+      width: 76px;
+      margin-bottom: 0.8rem;
     }
     .login-card h3 {
       font-size: 1.2rem;
+      color: var(--text-primary);
+    }
+    .pwd-rules-box {
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 10px 14px;
+      margin: 8px 0 4px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .pwd-rule {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 3px 0;
+      transition: color 0.2s;
+    }
+    .pwd-rule.valid {
+      color: #16a34a;
+      font-weight: 600;
+    }
+    html.dark .pwd-rule.valid {
+      color: #4ade80;
+    }
+    .setup-banner {
+      background: var(--surface-badge);
+      border: 1px solid var(--border-input);
+      color: var(--text-brand);
+      font-size: 0.75rem;
+      padding: 8px 12px;
+      border-radius: 0.9rem;
+      margin-top: 10px;
+      line-height: 1.35;
     }
 
-    .swal2-container {
-      z-index: 30000 !important;
-    }
+    .swal2-container { z-index: 30000 !important; }
 
     .session-timer {
       position: fixed;
@@ -764,30 +940,26 @@
       font-family: monospace;
       font-weight: 700;
       font-size: 0.8rem;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
       z-index: 1100;
     }
     .session-timer.warning { background: #e67e22; }
     .session-timer.critical { background: #dc2626; animation: pulse 0.7s infinite; }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } }
     
-    .editando-persona {
-      background: #eef3fc;
-      border-radius: 0.8rem;
-      box-shadow: 0 0 0 2px #1a5d8c;
-    }
     .input-editar-nombre, .input-editar-puesto {
       margin: 2px 0;
       padding: 4px 8px;
       border-radius: 20px;
       font-size: 0.8rem;
       width: calc(100% - 16px);
-      background: white;
+      background: var(--input-bg);
+      color: var(--text-primary);
       border: 1px solid #1a5d8c;
     }
 
     .clear-data-info {
-      background: #f8fbfe;
+      background: var(--surface-soft);
       border-radius: 1rem;
       padding: 16px;
       margin: 12px 0;
@@ -796,21 +968,12 @@
       display: flex;
       justify-content: space-between;
       padding: 6px 0;
-      border-bottom: 1px solid #eef3fc;
+      border-bottom: 1px solid var(--border);
       font-size: 0.8rem;
     }
-    .clear-data-info .key-item:last-child {
-      border-bottom: none;
-    }
-    .clear-data-info .key-name {
-      color: #1a5d8c;
-      font-weight: 600;
-    }
-    .clear-data-info .key-value {
-      color: #2c6288;
-      font-family: monospace;
-      font-size: 0.7rem;
-    }
+    .clear-data-info .key-item:last-child { border-bottom: none; }
+    .clear-data-info .key-name { color: var(--text-brand); font-weight: 600; }
+    .clear-data-info .key-value { color: var(--text-sec); font-family: monospace; font-size: 0.7rem; }
     .clear-data-warning {
       background: #fff3e0;
       border-left: 4px solid #c26b1a;
@@ -822,8 +985,8 @@
     }
 
     .day-action-card {
-      background: #f8fbfe;
-      border: 1px solid #dce9f2;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
       border-radius: 1rem;
       padding: 10px 12px;
       margin-bottom: 8px;
@@ -832,50 +995,15 @@
       align-items: center;
       gap: 8px;
     }
-    .day-action-card-info {
-      flex: 1;
-      font-size: 0.82rem;
-    }
-    .day-action-card-btns {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    @media (max-width: 480px) {
-      .controls {
-        gap: 0.5rem;
-      }
-      .view-btn {
-        padding: 0.35rem 0.8rem;
-        font-size: 0.65rem;
-      }
-      .year-picker, .month-nav button, .month-nav span {
-        padding: 0.3rem 0.6rem;
-        font-size: 0.7rem;
-      }
-      .btn-primary-action {
-        padding: 0.35rem 1rem;
-        font-size: 0.7rem;
-      }
-      .day-cell {
-        min-height: 75px;
-        padding: 0.3rem;
-      }
-      .guardia-badge {
-        font-size: 0.55rem;
-        padding: 2px 3px;
-      }
-      .clear-data-info .key-item {
-        font-size: 0.7rem;
-        flex-wrap: wrap;
-      }
-    }
+    .day-action-card-info { flex: 1; font-size: 0.82rem; }
+    .day-action-card-btns { display: flex; gap: 6px; flex-shrink: 0; }
 
     .footer-logo-section {
-      background: #f8fafc;
+      background: var(--surface-soft);
       padding: 0.75rem 1rem;
-      border-top: 1px solid #e9edf2;
+      border-top: 1px solid var(--border);
+      border-radius: 0.8rem;
+      transition: background .6s ease, border-color .5s ease;
     }
     .footer-logo-section > div {
       display: flex;
@@ -884,38 +1012,104 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+    .footer-title-text {
+      font-size: 0.5rem;
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 480px) {
+      .controls { gap: 0.5rem; }
+      .view-btn { padding: 0.35rem 0.8rem; font-size: 0.65rem; }
+      .year-picker, .month-nav button, .month-nav span { padding: 0.3rem 0.6rem; font-size: 0.7rem; }
+      .btn-primary-action { padding: 0.35rem 1rem; font-size: 0.7rem; }
+      .day-cell { min-height: 75px; padding: 0.3rem; }
+      .guardia-badge { font-size: 0.55rem; padding: 2px 3px; }
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
 
-<!-- LOGIN -->
+<!-- LOGIN / CONFIGURACIÓN INICIAL -->
 <div id="loginOverlay" class="login-modal">
   <div class="login-card">
-    <img src="https://github.com/internalcontrolengineering/Desarrollos/blob/main/LogoCI-A.png?raw=true" alt="Control Interno">
-    <h3 style="font-size:1.2rem; color:#0a3a5c;">🔐 Acceso Corporativo</h3>
+    <img src="https://github.com/internalcontrolengineering/Desarrollos/blob/main/LogoCI-G.png?raw=true" alt="Control Interno">
+    <h3 id="loginCardTitle">🔐 Acceso Corporativo</h3>
     <select id="profileSelect" style="margin-top:1rem;">
       <option value="" disabled selected>-- Seleccione perfil --</option>
       <option value="control-interno">🛡️ Control Interno</option>
       <option value="visitante">👁️ Visitante (consulta)</option>
     </select>
-    <input type="password" id="authPassword" placeholder="Contraseña">
+
+    <!-- Sección de inicio de sesión normal -->
+    <div id="loginPasswordSection" style="display:none;">
+      <input type="password" id="authPassword" placeholder="Contraseña">
+    </div>
+
+    <!-- Sección de primera conexión Control Interno -->
+    <div id="setupPasswordSection" style="display:none;">
+      <div class="setup-banner">
+        🛡️ <strong>Primera conexión detectada</strong><br>
+        Establece la contraseña maestra para <strong>Control Interno</strong>.
+      </div>
+      <input type="password" id="newCiPassword" placeholder="Nueva contraseña">
+      <input type="password" id="confirmCiPassword" placeholder="Confirmar contraseña">
+      <div class="pwd-rules-box">
+        <div class="pwd-rule" id="ruleLen"><span>○</span> Mínimo 8 caracteres</div>
+        <div class="pwd-rule" id="ruleUpper"><span>○</span> Al menos 1 letra mayúscula</div>
+        <div class="pwd-rule" id="ruleLower"><span>○</span> Al menos 1 letra minúscula</div>
+        <div class="pwd-rule" id="ruleSpecial"><span>○</span> Al menos 1 carácter especial (!@#$%...)</div>
+        <div class="pwd-rule" id="ruleMatch"><span>○</span> Las contraseñas coinciden</div>
+      </div>
+    </div>
+
+    <div id="visitorHint" style="display:none; font-size:0.75rem; color:var(--text-muted); margin-top:0.75rem;">
+      Acceso de solo lectura sin contraseña.
+    </div>
+
     <button id="btnLogin" class="btn-primary" style="width:100%; margin-top:1rem;">Ingresar</button>
-    <div style="font-size:0.65rem; margin-top:1rem; color:#5a7f9e;">Control Interno: ControlInterno2026<br>Visitante: Visitante2026</div>
   </div>
 </div>
 
 <div class="app" id="appContainer">
   <div class="header">
     <div class="logo-area">
-      <img src="https://github.com/internalcontrolengineering/Desarrollos/blob/main/LogoCI-A.png?raw=true" alt="Logo CI">
+      <img src="https://github.com/internalcontrolengineering/Desarrollos/blob/main/LogoCI-G.png?raw=true" alt="Logo CI">
       <div><h1>Hexus</h1><p>Gestión de Guardias · Control Interno</p></div>
     </div>
-    <div class="profile-badge" id="profileBadge" style="display: none;">
-      <span>👤 <strong id="perfilNombre">-</strong></span>
-      <button id="btnCambiarPerfil" class="btn-change-profile">Cambiar</button>
+
+    <div class="header-actions">
+      <div class="profile-badge" id="profileBadge" style="display: none;">
+        <span>👤 <strong id="perfilNombre">-</strong></span>
+        <button id="btnCambiarPerfil" class="btn-change-profile">Cambiar</button>
+      </div>
+
+      <!-- Botón de engrane solo ícono + desplegable de tema -->
+      <div class="settings-wrapper" id="settingsWrapper">
+        <button id="btnSettingsGear" class="btn-gear" type="button" aria-label="Configuración" title="Configuración">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
+          </svg>
+        </button>
+        <div class="settings-dropdown" id="settingsDropdown">
+          <div class="settings-dropdown-title">Apariencia</div>
+          <button type="button" class="theme-option" data-theme-mode="light">
+            <span>☀️ Modo claro</span>
+            <span class="check-mark">✓</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-mode="dark">
+            <span>🌙 Modo oscuro</span>
+            <span class="check-mark">✓</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-mode="auto">
+            <span>🌓 Automático (hora)</span>
+            <span class="check-mark">✓</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
+
   <div class="controls" id="controlsBar" style="opacity:0.5; pointer-events:none;">
     <div class="view-toggle">
       <button data-view="day" class="view-btn">📆 Día</button>
@@ -937,16 +1131,16 @@
       <div>
         <img src="https://raw.githubusercontent.com/internalcontrolengineering/Desarrollos/main/LogoCI-G.png" 
              alt="Control Interno" 
-             style="height: 20px; width: auto; object-fit: contain; opacity: 0.5;">
+             style="height: 20px; width: auto; object-fit: contain; opacity: 0.65;">
         <div style="width: 1px; height: 20px; background-color: #cbd5e1;"></div>
         <div style="display: flex; flex-direction: column; line-height: 1.2;">
-            <span style="font-size: 0.5rem; color: #0A2540;">Control Interno</span>
+            <span class="footer-title-text">Control Interno</span>
             <span style="font-size: 0.4rem; color: #94a3b8; font-weight: 500;">Ingeniería de Control</span>
         </div>
         <div style="width: 1px; height: 20px; background-color: #cbd5e1;"></div>
         <div style="display: flex; flex-direction: column; line-height: 1.2;">
-            <span style="font-size: 0.5rem; color: #0A2540;">Hexus</span>
-            <span style="font-size: 0.4rem; color: #94a3b8; font-weight: 500;">V1.0 | Junio 2026</span>
+            <span class="footer-title-text">Hexus</span>
+            <span style="font-size: 0.4rem; color: #94a3b8; font-weight: 500;">V1.1 | Junio 2026</span>
         </div>
       </div>
     </div>
@@ -976,17 +1170,17 @@
 <div id="guardiaModal" class="modal">
   <div class="modal-content">
     <h3 id="modalTitle">📌 Asignar Guardia</h3>
-    <div id="dateChangeWarning" style="display:none; background:#fff0e0; padding:8px; border-radius:20px; margin-bottom:10px; font-size:0.8rem;">⚠️ Si cambias la fecha, la guardia se MOVERÁ</div>
+    <div id="dateChangeWarning" style="display:none; background:#fff0e0; color:#7a4a0a; padding:8px; border-radius:20px; margin-bottom:10px; font-size:0.8rem;">⚠️ Si cambias la fecha, la guardia se MOVERÁ</div>
     <input type="date" id="modalDate" />
     
     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; align-items:flex-start;">
       <div style="flex:1; min-width:150px;">
-        <label style="font-weight:600; font-size:0.75rem; color:#1a5d8c;">Responsables:</label>
+        <label style="font-weight:600; font-size:0.75rem; color:var(--text-brand);">Responsables:</label>
         <div id="guardiaDropdownContainer" class="dropdown-checkbox-container"></div>
       </div>
-      <button type="button" id="btnGestionarPersonas" class="btn-gestionar-personas" style="background:#eef3fc; border-radius:40px; padding:0 16px; white-space:nowrap; align-self:flex-start; margin-top:22px;">➕ Gestionar</button>
+      <button type="button" id="btnGestionarPersonas" class="btn-gestionar-personas btn-secondary" style="border-radius:40px; padding:10px 16px; white-space:nowrap; align-self:flex-start; margin-top:22px;">➕ Gestionar</button>
     </div>
-    <input type="text" id="personPosition" placeholder="Puesto / Rol (opcional)" style="background:#f8fbfe;" />
+    <input type="text" id="personPosition" placeholder="Puesto / Rol (opcional)" />
     
     <div class="time-select-group">
       <div style="flex:1"><label>Entrada (opcional)</label><div style="display:flex; gap:8px;"><select id="horaEntradaH"></select><select id="horaEntradaM"></select></div></div>
@@ -1003,28 +1197,28 @@
   <div class="modal-content">
     <h3 id="apunteModalTitle">📝 Nota / Apunte</h3>
     <div id="apunteFechaDisplay" style="margin-bottom:8px;"></div>
-    <div id="apunteDateChangeWarning" style="display:none; background:#fff0e0; padding:8px; border-radius:20px; margin-bottom:10px; font-size:0.8rem;">⚠️ Si cambias la fecha, la nota se MOVERÁ</div>
+    <div id="apunteDateChangeWarning" style="display:none; background:#fff0e0; color:#7a4a0a; padding:8px; border-radius:20px; margin-bottom:10px; font-size:0.8rem;">⚠️ Si cambias la fecha, la nota se MOVERÁ</div>
     <input type="date" id="apunteFecha" />
     
     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; align-items:flex-start;">
       <div style="flex:1; min-width:150px;">
-        <label style="font-weight:600; font-size:0.75rem; color:#1a5d8c;">Responsables:</label>
+        <label style="font-weight:600; font-size:0.75rem; color:var(--text-brand);">Responsables:</label>
         <div id="apunteDropdownContainer" class="dropdown-checkbox-container"></div>
       </div>
-      <button type="button" id="btnGestionarPersonasApunte" class="btn-gestionar-personas" style="background:#eef3fc; border-radius:40px; padding:0 16px; white-space:nowrap; align-self:flex-start; margin-top:22px;">➕ Gestionar</button>
+      <button type="button" id="btnGestionarPersonasApunte" class="btn-gestionar-personas btn-secondary" style="border-radius:40px; padding:10px 16px; white-space:nowrap; align-self:flex-start; margin-top:22px;">➕ Gestionar</button>
     </div>
-    <input type="text" id="apuntePersonPosition" placeholder="Puesto / Rol (opcional)" style="background:#f8fbfe;" />
+    <input type="text" id="apuntePersonPosition" placeholder="Puesto / Rol (opcional)" />
     
     <div class="time-select-group" style="margin-top:4px;">
       <div style="flex:1">
-        <label style="font-weight:600; font-size:0.75rem; color:#1a5d8c;">Entrada:</label>
+        <label style="font-weight:600; font-size:0.75rem; color:var(--text-brand);">Entrada:</label>
         <div style="display:flex; gap:8px;">
           <select id="apunteHoraEntradaH"></select>
           <select id="apunteHoraEntradaM"></select>
         </div>
       </div>
       <div style="flex:1">
-        <label style="font-weight:600; font-size:0.75rem; color:#1a5d8c;">Salida:</label>
+        <label style="font-weight:600; font-size:0.75rem; color:var(--text-brand);">Salida:</label>
         <div style="display:flex; gap:8px;">
           <select id="apunteHoraSalidaH"></select>
           <select id="apunteHoraSalidaM"></select>
@@ -1033,7 +1227,7 @@
     </div>
     
     <div style="margin-top:4px;">
-      <label style="font-weight:600; font-size:0.75rem; color:#1a5d8c;">Color:</label>
+      <label style="font-weight:600; font-size:0.75rem; color:var(--text-brand);">Color:</label>
       <input type="color" id="apunteColor" value="#f59e0b" style="width:50px;" />
       <span id="apunteColorPreview" style="display:inline-block; width:32px; height:32px; border-radius:50%; background:#f59e0b; vertical-align:middle; margin-left:12px;"></span>
     </div>
@@ -1053,10 +1247,10 @@
 <div id="clearDataModal" class="modal">
   <div class="modal-content">
     <h3>🗑️ Borrar datos de Hexus</h3>
-    <p style="color:#4a7a9e; font-size:0.9rem;">Esto eliminará <strong>SOLO</strong> los datos de esta aplicación en tu navegador.</p>
+    <p style="color:var(--text-muted); font-size:0.9rem;">Esto eliminará <strong>SOLO</strong> los datos de esta aplicación en tu navegador.</p>
     
     <div class="clear-data-info">
-      <div style="font-weight:600; font-size:0.8rem; color:#1a5d8c; margin-bottom:8px;">📦 Datos que se eliminarán:</div>
+      <div style="font-weight:600; font-size:0.8rem; color:var(--text-brand); margin-bottom:8px;">📦 Datos que se eliminarán:</div>
       <div class="key-item">
         <span class="key-name">📋 guardiasApp</span>
         <span class="key-value">Todas las guardias, horarios y apuntes</span>
@@ -1066,8 +1260,8 @@
         <span class="key-value">Lista de personas registradas</span>
       </div>
       <div class="key-item">
-        <span class="key-name">👤 perfilActual</span>
-        <span class="key-value">Perfil de usuario guardado</span>
+        <span class="key-name">🔐 hexus_ci_auth_v1</span>
+        <span class="key-value">Credencial cifrada de Control Interno</span>
       </div>
     </div>
     
@@ -1088,13 +1282,181 @@
 </div>
 
 <script>
-  // ==================== LÓGICA ====================
-  const PASSWORDS = { 'control-interno': 'ControlInterno2026', 'visitante': 'Visitante2026' };
+  // ==================== GESTIÓN DE TEMA (CON TRANSICIÓN DE THELIST) ====================
+  const THEME_STORAGE_KEY = 'hexus_theme_mode';
+
+  function getStoredThemeMode() {
+    const mode = localStorage.getItem(THEME_STORAGE_KEY);
+    return (mode === 'light' || mode === 'dark' || mode === 'auto') ? mode : 'auto';
+  }
+
+  function applyThemeMode(mode) {
+    const activeMode = mode || getStoredThemeMode();
+    const html = document.documentElement;
+    if (activeMode === 'dark') {
+      html.classList.add('dark');
+    } else if (activeMode === 'light') {
+      html.classList.remove('dark');
+    } else {
+      const hour = new Date().getHours();
+      if (hour >= 19 || hour < 7) {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+    }
+    document.querySelectorAll('.theme-option').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-theme-mode') === activeMode);
+    });
+  }
+
+  function setThemeMode(mode) {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+    applyThemeMode(mode);
+  }
+
+  (function initThemeControls() {
+    applyThemeMode();
+    const gearBtn = document.getElementById('btnSettingsGear');
+    const dropdown = document.getElementById('settingsDropdown');
+
+    gearBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle('open');
+    });
+
+    document.querySelectorAll('.theme-option').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const mode = btn.getAttribute('data-theme-mode');
+        setThemeMode(mode);
+        dropdown.classList.remove('open');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('settingsWrapper').contains(e.target)) {
+        dropdown.classList.remove('open');
+      }
+    });
+
+    setInterval(() => {
+      if (getStoredThemeMode() === 'auto') {
+        applyThemeMode('auto');
+      }
+    }, 60000);
+  })();
+
+  // ==================== SEGURIDAD Y CIFRADO (WEB CRYPTO API) ====================
+  const CI_AUTH_KEY = 'hexus_ci_auth_v1';
+  const APP_KEYS = ['guardiasApp', 'personasRegistradas', 'perfilActual', CI_AUTH_KEY];
+
+  function bufferToHex(buffer) {
+    return Array.from(new Uint8Array(buffer))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  function generateRandomSalt(bytes = 16) {
+    const arr = new Uint8Array(bytes);
+    crypto.getRandomValues(arr);
+    return bufferToHex(arr);
+  }
+
+  async function hashPasswordWithSalt(password, salt) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(`${salt}::${password}`);
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    return bufferToHex(digest);
+  }
+
+  function getStoredCiAuth() {
+    try {
+      const raw = localStorage.getItem(CI_AUTH_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return (parsed && parsed.salt && parsed.hash) ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function validatePasswordPolicy(pwd) {
+    const hasLen = pwd.length >= 8;
+    const hasUpper = /[A-ZÁÉÍÓÚÑ]/.test(pwd);
+    const hasLower = /[a-záéíóúñ]/.test(pwd);
+    const hasSpecial = /[^A-Za-z0-9ÁÉÍÓÚáéíóúÑñ\s]/.test(pwd);
+    return {
+      hasLen,
+      hasUpper,
+      hasLower,
+      hasSpecial,
+      valid: hasLen && hasUpper && hasLower && hasSpecial
+    };
+  }
+
+  function updatePasswordRulesUI() {
+    const pwd = document.getElementById('newCiPassword').value;
+    const confirmPwd = document.getElementById('confirmCiPassword').value;
+    const res = validatePasswordPolicy(pwd);
+    const matches = pwd.length > 0 && pwd === confirmPwd;
+
+    const setRuleState = (id, ok) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('valid', ok);
+      el.querySelector('span').textContent = ok ? '✓' : '○';
+    };
+
+    setRuleState('ruleLen', res.hasLen);
+    setRuleState('ruleUpper', res.hasUpper);
+    setRuleState('ruleLower', res.hasLower);
+    setRuleState('ruleSpecial', res.hasSpecial);
+    setRuleState('ruleMatch', matches);
+  }
+
+  function updateLoginFormView() {
+    const perfil = document.getElementById('profileSelect').value;
+    const loginSec = document.getElementById('loginPasswordSection');
+    const setupSec = document.getElementById('setupPasswordSection');
+    const visitorHint = document.getElementById('visitorHint');
+    const btnLogin = document.getElementById('btnLogin');
+    const title = document.getElementById('loginCardTitle');
+
+    loginSec.style.display = 'none';
+    setupSec.style.display = 'none';
+    visitorHint.style.display = 'none';
+
+    if (perfil === 'control-interno') {
+      const existingAuth = getStoredCiAuth();
+      if (!existingAuth) {
+        title.textContent = '🛡️ Configurar Control Interno';
+        setupSec.style.display = 'block';
+        btnLogin.textContent = 'Guardar contraseña e ingresar';
+        updatePasswordRulesUI();
+      } else {
+        title.textContent = '🔐 Acceso Control Interno';
+        loginSec.style.display = 'block';
+        btnLogin.textContent = 'Ingresar';
+      }
+    } else if (perfil === 'visitante') {
+      title.textContent = '👁️ Acceso Visitante';
+      visitorHint.style.display = 'block';
+      btnLogin.textContent = 'Ingresar como Visitante';
+    } else {
+      title.textContent = '🔐 Acceso Corporativo';
+      btnLogin.textContent = 'Ingresar';
+    }
+  }
+
+  document.getElementById('profileSelect').addEventListener('change', updateLoginFormView);
+  document.getElementById('newCiPassword').addEventListener('input', updatePasswordRulesUI);
+  document.getElementById('confirmCiPassword').addEventListener('input', updatePasswordRulesUI);
+
+  // ==================== LÓGICA DE SESIÓN ====================
   let perfilActual = null, soloLectura = true;
   const MINUTOS_SESION = 10, TIEMPO_INACTIVIDAD = MINUTOS_SESION * 60 * 1000;
   let tiempoRestante = MINUTOS_SESION * 60, temporizadorInactividad = null, temporizadorReloj = null;
-  
-  const APP_KEYS = ['guardiasApp', 'personasRegistradas', 'perfilActual'];
 
   function generarId() {
     return 'ev_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 8);
@@ -1107,23 +1469,29 @@
   async function cerrarSesionPorInactividad(){ if(perfilActual){ if(temporizadorReloj) clearInterval(temporizadorReloj); await Swal.fire({title:'⏰ Sesión expirada',text:`${MINUTOS_SESION} minuto${MINUTOS_SESION>1?'s':''} sin actividad`,icon:'info',timer:2000,showConfirmButton:false}); cerrarSesion(); } }
   function activarDetectorInactividad(){ ['click','mousemove','keypress','scroll','touchstart'].forEach(e=>document.addEventListener(e,reiniciarTemporizadorSesion)); }
   
+  function activarInterfazPerfil(pg) {
+    perfilActual = pg;
+    soloLectura = (pg === 'visitante');
+    localStorage.setItem('perfilActual', pg);
+    sessionStorage.setItem('sesionActiva', 'true');
+    document.getElementById('perfilNombre').innerText = pg === 'control-interno' ? 'Control Interno' : 'Visitante';
+    document.getElementById('profileBadge').style.display = 'flex';
+    document.getElementById('controlsBar').style.opacity = '1';
+    document.getElementById('controlsBar').style.pointerEvents = 'auto';
+    document.getElementById('loginOverlay').style.display = 'none';
+    iniciarTemporizadorSesion();
+    activarDetectorInactividad();
+    mostrarRelojSesion(true);
+    loadFromLocal();
+    cargarPersonas();
+    renderCurrentView();
+    actualizarVisibilidadBotones();
+  }
+
   function verificarSesionAlCargar(){ 
-    let sv=sessionStorage.getItem('sesionActiva'), pg=localStorage.getItem('perfilActual'); 
-    if(sv==='true' && pg && PASSWORDS[pg]){ 
-      perfilActual=pg; 
-      soloLectura=(pg==='visitante'); 
-      document.getElementById('perfilNombre').innerText=pg==='control-interno'?'Control Interno':'Visitante'; 
-      document.getElementById('profileBadge').style.display='flex'; 
-      document.getElementById('controlsBar').style.opacity='1'; 
-      document.getElementById('controlsBar').style.pointerEvents='auto'; 
-      document.getElementById('loginOverlay').style.display='none'; 
-      iniciarTemporizadorSesion(); 
-      activarDetectorInactividad(); 
-      mostrarRelojSesion(true); 
-      loadFromLocal(); 
-      cargarPersonas(); 
-      renderCurrentView();
-      actualizarVisibilidadBotones();
+    let sv = sessionStorage.getItem('sesionActiva'), pg = localStorage.getItem('perfilActual'); 
+    if (sv === 'true' && (pg === 'visitante' || (pg === 'control-interno' && getStoredCiAuth()))) { 
+      activarInterfazPerfil(pg);
       return true; 
     } 
     return false; 
@@ -1157,7 +1525,10 @@
       document.getElementById('sessionTimer').style.display='none'; 
       document.getElementById('loginOverlay').style.display='flex'; 
       document.getElementById('authPassword').value=''; 
+      document.getElementById('newCiPassword').value=''; 
+      document.getElementById('confirmCiPassword').value=''; 
       document.getElementById('profileSelect').value=''; 
+      updateLoginFormView();
       actualizarVisibilidadBotones();
       await Swal.fire({title:'👋 Sesión cerrada',text:'Has cerrado sesión correctamente',icon:'info',timer:2000,showConfirmButton:false}); 
     } 
@@ -1179,9 +1550,7 @@
     let total = 0;
     APP_KEYS.forEach(key => {
       const value = localStorage.getItem(key);
-      if (value) {
-        total += value.length;
-      }
+      if (value) total += value.length;
     });
     return total;
   }
@@ -1205,10 +1574,10 @@
     APP_KEYS.forEach(key => {
       const value = localStorage.getItem(key);
       const exists = value !== null;
-      const size = exists ? formatSize(value.length) : '0 B';
+      const sz = exists ? formatSize(value.length) : '0 B';
       sizeHtml += `<div class="key-item">
         <span class="key-name">${key}</span>
-        <span class="key-value">${exists ? '✅ ' + size : '❌ Vacío'}</span>
+        <span class="key-value">${exists ? '✅ ' + sz : '❌ Vacío'}</span>
       </div>`;
     });
     
@@ -1220,15 +1589,13 @@
       parent.appendChild(title);
       const tempDiv = document.createElement('div');
       tempDiv.innerHTML = sizeHtml;
-      while (tempDiv.firstChild) {
-        parent.appendChild(tempDiv.firstChild);
-      }
+      while (tempDiv.firstChild) parent.appendChild(tempDiv.firstChild);
     }
     
     const warningDiv = modal.querySelector('.clear-data-warning');
     if (warningDiv) {
       const totalSize = formatSize(size);
-      warningDiv.innerHTML = `⚠️ <strong>¡Atención!</strong> Estás a punto de eliminar <strong>${totalSize}</strong> de datos de esta aplicación. Esta acción es irreversible. Te recomendamos exportar un respaldo antes de continuar.`;
+      warningDiv.innerHTML = `⚠️ <strong>¡Atención!</strong> Estás a punto de eliminar <strong>${totalSize}</strong> de datos de esta aplicación (incluyendo la contraseña cifrada). Esta acción es irreversible.`;
     }
     
     modal.style.display = 'flex';
@@ -1237,7 +1604,7 @@
   async function confirmarBorrarDatos() {
     const result = await Swal.fire({
       title: '⚠️ ¿Estás seguro?',
-      text: 'Esta acción eliminará TODOS los datos de Hexus (guardias, notas y personas). ¡No podrás recuperarlos!',
+      text: 'Esta acción eliminará TODOS los datos de Hexus (guardias, notas, personas y contraseña). ¡No podrás recuperarlos!',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#dc2626',
@@ -1248,7 +1615,6 @@
     
     if (result.isConfirmed) {
       const eliminados = borrarDatosApp();
-      
       guards = new Map();
       horarios = new Map();
       apuntes = new Map();
@@ -1256,22 +1622,19 @@
       
       renderCurrentView();
       actualizarListaPersonasModal();
-      
       document.getElementById('clearDataModal').style.display = 'none';
       
       await Swal.fire({
         title: '✅ Datos borrados',
-        text: `Se eliminaron ${eliminados.length} elementos del localStorage. La aplicación está en blanco.`,
+        text: `Se eliminaron ${eliminados.length} elementos. Al volver a ingresar con Control Interno deberás establecer una nueva contraseña.`,
         icon: 'success',
         confirmButtonColor: '#1a5d8c'
       });
+      cerrarSesion();
     }
   }
   
   // ==================== FUNCIONES DE ESTRUCTURA MÚLTIPLE ====================
-  // Cada día en `guards` guarda un array de objetos guardia: [{ id, personNames, position, color, entrada, salida, history }]
-  // Cada día en `apuntes` guarda un array de objetos nota: [{ id, titulo, texto, fechaCreacion, responsables, puesto, horario, color, fechaOriginal }]
-  
   function normalizarGuardsEntry(rawVal, legacyHorario) {
     if (!rawVal) return [];
     let arr = Array.isArray(rawVal) ? rawVal : [rawVal];
@@ -1302,21 +1665,10 @@
     }));
   }
 
-  function getGuardiasDelDia(fecha) {
-    return guards.get(fecha) || [];
-  }
-
-  function getApuntesDelDia(fecha) {
-    return apuntes.get(fecha) || [];
-  }
-
-  function findGuardiaById(fecha, id) {
-    return getGuardiasDelDia(fecha).find(g => g.id === id) || null;
-  }
-
-  function findApunteById(fecha, id) {
-    return getApuntesDelDia(fecha).find(a => a.id === id) || null;
-  }
+  function getGuardiasDelDia(fecha) { return guards.get(fecha) || []; }
+  function getApuntesDelDia(fecha) { return apuntes.get(fecha) || []; }
+  function findGuardiaById(fecha, id) { return getGuardiasDelDia(fecha).find(g => g.id === id) || null; }
+  function findApunteById(fecha, id) { return getApuntesDelDia(fecha).find(a => a.id === id) || null; }
 
   function isSaturday(d) {
     let partes = d.split('-');
@@ -1341,31 +1693,26 @@
     function updateHeader() {
       const header = container.querySelector('.dropdown-checkbox-header');
       if (!header) return;
-      
       const countSpan = header.querySelector('.selected-count');
       const namesSpan = header.querySelector('.selected-names');
-      
       const count = selected.length;
       if (countSpan) countSpan.textContent = count;
-      
       if (namesSpan) {
         if (count === 0) {
           namesSpan.textContent = 'Seleccionar responsables...';
-          namesSpan.style.color = '#6f8aaa';
+          namesSpan.style.color = 'var(--text-faint)';
         } else if (count <= 2) {
-          const nombres = selected.join(', ');
-          namesSpan.textContent = nombres;
-          namesSpan.style.color = '#0a3a5c';
+          namesSpan.textContent = selected.join(', ');
+          namesSpan.style.color = 'var(--text-primary)';
         } else {
           namesSpan.textContent = `${selected.slice(0,2).join(', ')} +${count-2} más`;
-          namesSpan.style.color = '#0a3a5c';
+          namesSpan.style.color = 'var(--text-primary)';
         }
       }
     }
     
     function render() {
       const personas = Array.from(personasRegistradas.keys());
-      
       let html = `
         <div class="dropdown-checkbox-header" id="${containerId}-header">
           <span class="selected-names">Seleccionar responsables...</span>
@@ -1374,7 +1721,6 @@
         </div>
         <div class="dropdown-checkbox-body" id="${containerId}-body">
       `;
-      
       if (personas.length === 0) {
         html += `<div class="no-options">No hay personas registradas</div>`;
       } else {
@@ -1392,7 +1738,6 @@
           `;
         });
       }
-      
       html += `</div>`;
       container.innerHTML = html;
       
@@ -1418,7 +1763,6 @@
           updateHeader();
           if (onChangeCallback) onChangeCallback(selected);
         });
-        
         const item = cb.closest('.checkbox-item');
         if (item) {
           item.addEventListener('click', function(e) {
@@ -1434,37 +1778,27 @@
       });
       
       document.addEventListener('click', function(e) {
-        if (!container.contains(e.target)) {
-          if (isOpen) {
-            isOpen = false;
-            body.classList.remove('open');
-            const arrow = header.querySelector('.arrow');
-            if (arrow) arrow.classList.remove('open');
-          }
+        if (!container.contains(e.target) && isOpen) {
+          isOpen = false;
+          body.classList.remove('open');
+          const arrow = header.querySelector('.arrow');
+          if (arrow) arrow.classList.remove('open');
         }
       });
-      
       updateHeader();
-    }
-    
-    function getSelected() {
-      return [...selected];
-    }
-    
-    function setSelected(values) {
-      selected = values || [];
-      container.querySelectorAll('.checkbox-item input[type="checkbox"]').forEach(cb => {
-        cb.checked = selected.includes(cb.value);
-      });
-      updateHeader();
-      if (onChangeCallback) onChangeCallback(selected);
     }
     
     render();
-    
     return {
-      getSelected: getSelected,
-      setSelected: setSelected,
+      getSelected: () => [...selected],
+      setSelected: (values) => {
+        selected = values || [];
+        container.querySelectorAll('.checkbox-item input[type="checkbox"]').forEach(cb => {
+          cb.checked = selected.includes(cb.value);
+        });
+        updateHeader();
+        if (onChangeCallback) onChangeCallback(selected);
+      },
       refresh: render
     };
   }
@@ -1473,65 +1807,37 @@
   let apunteDropdown = null;
   
   function generarMensajeParaPersona(nom) {
-    let msg = `📋 *GUARDIAS DE ${nom.toUpperCase()}*
-━━━━━━━━━━━━━━━━━━━━
-
-`;
-    
+    let msg = `📋 *GUARDIAS DE ${nom.toUpperCase()}*\n━━━━━━━━━━━━━━━━━━━━\n\n`;
     let guardiasPersona = [];
     for (let [fecha, listaG] of guards.entries()) {
       (listaG || []).forEach(g => {
         let nombres = g.personNames || [g.personName];
         if (nombres.includes(nom)) {
           let horarioTxt = (g.entrada && g.salida) ? `${g.entrada} - ${g.salida}` : 'Sin horario';
-          guardiasPersona.push({
-            fecha: fecha,
-            puesto: g.position,
-            horario: horarioTxt
-          });
+          guardiasPersona.push({ fecha, puesto: g.position, horario: horarioTxt });
         }
       });
     }
-    
     if (guardiasPersona.length === 0) {
-      msg += `❌ Sin guardias asignadas
-
-`;
+      msg += `❌ Sin guardias asignadas\n\n`;
     } else {
       guardiasPersona.sort((a,b) => a.fecha.localeCompare(b.fecha));
       guardiasPersona.forEach(g => {
         let partes = g.fecha.split('-');
         let fechaObj = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2])));
         let fd = fechaObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-        let diaSemana = getDayOfWeekSpanish(g.fecha);
-        msg += `📌 ${fd} (${diaSemana})
-   👤 ${g.puesto}
-   🕒 ${g.horario}
-
-`;
+        msg += `📌 ${fd} (${getDayOfWeekSpanish(g.fecha)})\n   👤 ${g.puesto}\n   🕒 ${g.horario}\n\n`;
       });
     }
-    
-    msg += `━━━━━━━━━━━━━━━━━━━━
-📝 *NOTAS DONDE ${nom.toUpperCase()} ES RESPONSABLE*
-━━━━━━━━━━━━━━━━━━━━
-
-`;
-    
+    msg += `━━━━━━━━━━━━━━━━━━━━\n📝 *NOTAS DONDE ${nom.toUpperCase()} ES RESPONSABLE*\n━━━━━━━━━━━━━━━━━━━━\n\n`;
     let notasPersona = [];
     for (let [fecha, listaNotas] of apuntes.entries()) {
       (listaNotas || []).forEach(nota => {
-        let responsables = nota.responsables || [];
-        if (responsables.includes(nom)) {
-          notasPersona.push({ fecha: fecha, nota: nota });
-        }
+        if ((nota.responsables || []).includes(nom)) notasPersona.push({ fecha, nota });
       });
     }
-    
     if (notasPersona.length === 0) {
-      msg += `✅ Sin notas donde sea responsable
-
-`;
+      msg += `✅ Sin notas donde sea responsable\n\n`;
     } else {
       notasPersona.sort((a,b) => a.fecha.localeCompare(b.fecha));
       let porMes = {};
@@ -1540,53 +1846,29 @@
         let d = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2])));
         let m = d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
         if (!porMes[m]) porMes[m] = [];
-        let tituloMostrar = nota.titulo && nota.titulo.trim() ? nota.titulo : "(Sin título)";
-        let responsables = nota.responsables || ["Sin responsable"];
-        let puesto = nota.puesto || "Sin puesto";
-        let horario = nota.horario || "Sin horario";
         porMes[m].push({
           dia: d.getUTCDate(),
           ds: getDayOfWeekSpanish(fecha),
-          tit: tituloMostrar,
+          tit: nota.titulo && nota.titulo.trim() ? nota.titulo : "(Sin título)",
           txt: nota.texto || '',
-          responsables: responsables,
-          puesto: puesto,
-          horario: horario
+          responsables: nota.responsables || ["Sin responsable"],
+          puesto: nota.puesto || "Sin puesto",
+          horario: nota.horario || "Sin horario"
         });
       });
       for (let [m, notas] of Object.entries(porMes)) {
-        msg += `📆 *${m.toUpperCase()}*
-────────────────
-`;
+        msg += `📆 *${m.toUpperCase()}*\n────────────────\n`;
         notas.forEach(n => {
-          msg += `   📌 Día ${n.dia} (${n.ds}): ${n.tit}
-`;
-          msg += `      👤 ${n.responsables.join(", ")} · ${n.puesto}
-`;
-          msg += `      🕒 ${n.horario}
-`;
-          if (n.txt) {
-            msg += `      📝 ${n.txt}
-`;
-          }
-          msg += `
-`;
+          msg += `   📌 Día ${n.dia} (${n.ds}): ${n.tit}\n      👤 ${n.responsables.join(", ")} · ${n.puesto}\n      🕒 ${n.horario}\n${n.txt ? `      📝 ${n.txt}\n` : ''}\n`;
         });
       }
     }
-    
-    msg += `━━━━━━━━━━━━━━━━━━━━
-📱 Hexus · Gestión de Guardias
-⏰ ${new Date().toLocaleString('es-ES')}`;
+    msg += `━━━━━━━━━━━━━━━━━━━━\n📱 Hexus · Gestión de Guardias\n⏰ ${new Date().toLocaleString('es-ES')}`;
     return msg;
   }
   
   function generarMensajeTodos() {
-    let msg = `📋 *REPORTE COMPLETO DE GUARDIAS*
-━━━━━━━━━━━━━━━━━━━━
-
-`;
-    
+    let msg = `📋 *REPORTE COMPLETO DE GUARDIAS*\n━━━━━━━━━━━━━━━━━━━━\n\n`;
     let personasMap = new Map();
     for (let [fecha, listaG] of guards.entries()) {
       (listaG || []).forEach(g => {
@@ -1594,58 +1876,33 @@
         let horarioTxt = (g.entrada && g.salida) ? `${g.entrada} - ${g.salida}` : 'Sin horario';
         nombres.forEach(nom => {
           if (!personasMap.has(nom)) personasMap.set(nom, []);
-          personasMap.get(nom).push({
-            fecha: fecha,
-            puesto: g.position,
-            horario: horarioTxt
-          });
+          personasMap.get(nom).push({ fecha, puesto: g.position, horario: horarioTxt });
         });
       });
     }
-    
     let personas = Array.from(personasMap.entries()).sort((a,b) => a[0].localeCompare(b[0]));
-    
     if (personas.length === 0) {
-      msg += `❌ Sin guardias asignadas
-
-`;
+      msg += `❌ Sin guardias asignadas\n\n`;
     } else {
       personas.forEach(([nom, lista]) => {
-        msg += `👤 *${nom.toUpperCase()}*
-`;
+        msg += `👤 *${nom.toUpperCase()}*\n`;
         lista.sort((a,b) => a.fecha.localeCompare(b.fecha));
         lista.forEach(g => {
           let partes = g.fecha.split('-');
           let fechaObj = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2])));
           let fd = fechaObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-          let diaSemana = getDayOfWeekSpanish(g.fecha);
-          msg += `   📌 ${fd} (${diaSemana})
-      👤 ${g.puesto}
-      🕒 ${g.horario}
-
-`;
+          msg += `   📌 ${fd} (${getDayOfWeekSpanish(g.fecha)})\n      👤 ${g.puesto}\n      🕒 ${g.horario}\n\n`;
         });
-        msg += `────────────────
-
-`;
+        msg += `────────────────\n\n`;
       });
     }
-    
-    msg += `━━━━━━━━━━━━━━━━━━━━
-📝 *TODAS LAS NOTAS REGISTRADAS*
-━━━━━━━━━━━━━━━━━━━━
-
-`;
-    
+    msg += `━━━━━━━━━━━━━━━━━━━━\n📝 *TODAS LAS NOTAS REGISTRADAS*\n━━━━━━━━━━━━━━━━━━━━\n\n`;
     let fechas = Array.from(apuntes.keys()).filter(f => (apuntes.get(f) || []).length > 0).sort((a, b) => {
       let pa = a.split('-'), pb = b.split('-');
       return new Date(Date.UTC(parseInt(pa[0]), parseInt(pa[1]) - 1, parseInt(pa[2]))) - new Date(Date.UTC(parseInt(pb[0]), parseInt(pb[1]) - 1, parseInt(pb[2])));
     });
-    
     if (fechas.length === 0) {
-      msg += `✅ Sin notas registradas
-
-`;
+      msg += `✅ Sin notas registradas\n\n`;
     } else {
       let porMes = {};
       fechas.forEach(f => {
@@ -1653,47 +1910,26 @@
         let d = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2])));
         let m = d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
         if (!porMes[m]) porMes[m] = [];
-        let listaNotas = apuntes.get(f) || [];
-        listaNotas.forEach(nota => {
-          let tituloMostrar = nota.titulo && nota.titulo.trim() ? nota.titulo : "(Sin título)";
-          let responsables = nota.responsables || ["Sin responsable"];
-          let puesto = nota.puesto || "Sin puesto";
-          let horario = nota.horario || "Sin horario";
+        (apuntes.get(f) || []).forEach(nota => {
           porMes[m].push({
             dia: d.getUTCDate(),
             ds: getDayOfWeekSpanish(f),
-            tit: tituloMostrar,
+            tit: nota.titulo && nota.titulo.trim() ? nota.titulo : "(Sin título)",
             txt: nota.texto || '',
-            responsables: responsables,
-            puesto: puesto,
-            horario: horario
+            responsables: nota.responsables || ["Sin responsable"],
+            puesto: nota.puesto || "Sin puesto",
+            horario: nota.horario || "Sin horario"
           });
         });
       });
       for (let [m, notas] of Object.entries(porMes)) {
-        msg += `📆 *${m.toUpperCase()}*
-────────────────
-`;
+        msg += `📆 *${m.toUpperCase()}*\n────────────────\n`;
         notas.forEach(n => {
-          msg += `   📌 Día ${n.dia} (${n.ds}): ${n.tit}
-`;
-          msg += `      👤 ${n.responsables.join(", ")} · ${n.puesto}
-`;
-          msg += `      🕒 ${n.horario}
-`;
-          if (n.txt) {
-            msg += `      📝 ${n.txt}
-`;
-          }
-          msg += `
-`;
+          msg += `   📌 Día ${n.dia} (${n.ds}): ${n.tit}\n      👤 ${n.responsables.join(", ")} · ${n.puesto}\n      🕒 ${n.horario}\n${n.txt ? `      📝 ${n.txt}\n` : ''}\n`;
         });
       }
     }
-    
-    msg += `━━━━━━━━━━━━━━━━━━━━
-📱 Hexus · Gestión de Guardias
-⏰ ${new Date().toLocaleString('es-ES')}`;
+    msg += `━━━━━━━━━━━━━━━━━━━━\n📱 Hexus · Gestión de Guardias\n⏰ ${new Date().toLocaleString('es-ES')}`;
     return msg;
   }
   
@@ -1706,42 +1942,18 @@
   
   function llenarSelectoresHorario(eH,eM,sH,sM){ 
     let hS=document.getElementById("horaEntradaH"),mS=document.getElementById("horaEntradaM"),hSS=document.getElementById("horaSalidaH"),mSS=document.getElementById("horaSalidaM"); 
-    if(hS){ 
-      hS.innerHTML='<option value="">Hora</option>'; 
-      for(let i=0;i<=23;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(eH===String(i).padStart(2,'0')) o.selected=true; hS.appendChild(o); } 
-    } 
-    if(mS){ 
-      mS.innerHTML='<option value="">Minuto</option>'; 
-      for(let i=0;i<=59;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(eM===String(i).padStart(2,'0')) o.selected=true; mS.appendChild(o); } 
-    } 
-    if(hSS){ 
-      hSS.innerHTML='<option value="">Hora</option>'; 
-      for(let i=0;i<=23;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(sH===String(i).padStart(2,'0')) o.selected=true; hSS.appendChild(o); } 
-    } 
-    if(mSS){ 
-      mSS.innerHTML='<option value="">Minuto</option>'; 
-      for(let i=0;i<=59;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(sM===String(i).padStart(2,'0')) o.selected=true; mSS.appendChild(o); } 
-    } 
+    if(hS){ hS.innerHTML='<option value="">Hora</option>'; for(let i=0;i<=23;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(eH===String(i).padStart(2,'0')) o.selected=true; hS.appendChild(o); } } 
+    if(mS){ mS.innerHTML='<option value="">Minuto</option>'; for(let i=0;i<=59;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(eM===String(i).padStart(2,'0')) o.selected=true; mS.appendChild(o); } } 
+    if(hSS){ hSS.innerHTML='<option value="">Hora</option>'; for(let i=0;i<=23;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(sH===String(i).padStart(2,'0')) o.selected=true; hSS.appendChild(o); } } 
+    if(mSS){ mSS.innerHTML='<option value="">Minuto</option>'; for(let i=0;i<=59;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(sM===String(i).padStart(2,'0')) o.selected=true; mSS.appendChild(o); } } 
   }
   
   function llenarSelectoresApunte(eH,eM,sH,sM){ 
     let hS=document.getElementById("apunteHoraEntradaH"),mS=document.getElementById("apunteHoraEntradaM"),hSS=document.getElementById("apunteHoraSalidaH"),mSS=document.getElementById("apunteHoraSalidaM"); 
-    if(hS){ 
-      hS.innerHTML='<option value="">Hora</option>'; 
-      for(let i=0;i<=23;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(eH===String(i).padStart(2,'0')) o.selected=true; hS.appendChild(o); } 
-    } 
-    if(mS){ 
-      mS.innerHTML='<option value="">Minuto</option>'; 
-      for(let i=0;i<=59;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(eM===String(i).padStart(2,'0')) o.selected=true; mS.appendChild(o); } 
-    } 
-    if(hSS){ 
-      hSS.innerHTML='<option value="">Hora</option>'; 
-      for(let i=0;i<=23;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(sH===String(i).padStart(2,'0')) o.selected=true; hSS.appendChild(o); } 
-    } 
-    if(mSS){ 
-      mSS.innerHTML='<option value="">Minuto</option>'; 
-      for(let i=0;i<=59;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(sM===String(i).padStart(2,'0')) o.selected=true; mSS.appendChild(o); } 
-    } 
+    if(hS){ hS.innerHTML='<option value="">Hora</option>'; for(let i=0;i<=23;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(eH===String(i).padStart(2,'0')) o.selected=true; hS.appendChild(o); } } 
+    if(mS){ mS.innerHTML='<option value="">Minuto</option>'; for(let i=0;i<=59;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(eM===String(i).padStart(2,'0')) o.selected=true; mS.appendChild(o); } } 
+    if(hSS){ hSS.innerHTML='<option value="">Hora</option>'; for(let i=0;i<=23;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(sH===String(i).padStart(2,'0')) o.selected=true; hSS.appendChild(o); } } 
+    if(mSS){ mSS.innerHTML='<option value="">Minuto</option>'; for(let i=0;i<=59;i++){ let o=document.createElement('option'); o.value=String(i).padStart(2,'0'); o.textContent=String(i).padStart(2,'0'); if(sM===String(i).padStart(2,'0')) o.selected=true; mSS.appendChild(o); } } 
   }
   
   function validarHorario(eH,eM,sH,sM){ if(!eH||!eM||!sH||!sM) return true; let e=parseInt(eH)*60+parseInt(eM), s=parseInt(sH)*60+parseInt(sM); return s>e; }
@@ -1819,15 +2031,7 @@
   
   function createNewGuardia(d, nombres, p, c, ent, sal){ 
     let list = getGuardiasDelDia(d);
-    list.push({
-      id: generarId(),
-      personNames: nombres,
-      position: p,
-      color: c,
-      entrada: ent || null,
-      salida: sal || null,
-      history: []
-    });
+    list.push({ id: generarId(), personNames: nombres, position: p, color: c, entrada: ent || null, salida: sal || null, history: [] });
     guards.set(d, list);
     renderCurrentView(); 
     alert(`✅ Guardia agregada en ${d}`); 
@@ -1916,10 +2120,7 @@
       guards:Array.from(guards.entries()),
       horarios:Array.from(horarios.entries()),
       apuntes:Array.from(apuntes.entries()),
-      currentYear,
-      currentView,
-      currentMonth,
-      currentSelectedDate
+      currentYear, currentView, currentMonth, currentSelectedDate
     })); 
   }
 
@@ -1953,31 +2154,15 @@
   function cargarPersonas(){ 
     let st=localStorage.getItem("personasRegistradas"); 
     if(st) personasRegistradas=new Map(JSON.parse(st)); 
-    if (guardiaDropdown) {
-      guardiaDropdown.refresh();
-      const sel = guardiaDropdown.getSelected();
-      guardiaDropdown.setSelected(sel);
-    }
-    if (apunteDropdown) {
-      apunteDropdown.refresh();
-      const sel = apunteDropdown.getSelected();
-      apunteDropdown.setSelected(sel);
-    }
+    if (guardiaDropdown) { guardiaDropdown.refresh(); guardiaDropdown.setSelected(guardiaDropdown.getSelected()); }
+    if (apunteDropdown) { apunteDropdown.refresh(); apunteDropdown.setSelected(apunteDropdown.getSelected()); }
     actualizarListaPersonasModal(); 
   }
   
   function guardarPersonas(){ 
     localStorage.setItem("personasRegistradas",JSON.stringify(Array.from(personasRegistradas.entries()))); 
-    if (guardiaDropdown) {
-      guardiaDropdown.refresh();
-      const sel = guardiaDropdown.getSelected();
-      guardiaDropdown.setSelected(sel);
-    }
-    if (apunteDropdown) {
-      apunteDropdown.refresh();
-      const sel = apunteDropdown.getSelected();
-      apunteDropdown.setSelected(sel);
-    }
+    if (guardiaDropdown) { guardiaDropdown.refresh(); guardiaDropdown.setSelected(guardiaDropdown.getSelected()); }
+    if (apunteDropdown) { apunteDropdown.refresh(); apunteDropdown.setSelected(apunteDropdown.getSelected()); }
     actualizarListaPersonasModal(); 
   }
   
@@ -2002,14 +2187,8 @@
       const guardarEdicion = () => {
           const nuevoNombre = inputNombre.value.trim();
           const nuevoPuesto = inputPuesto.value.trim();
-          if (nuevoNombre === "") {
-              alert("El nombre no puede estar vacío");
-              return;
-          }
-          if (nuevoNombre !== nombreOriginal && personasRegistradas.has(nuevoNombre)) {
-              alert("Ya existe una persona con ese nombre");
-              return;
-          }
+          if (nuevoNombre === "") { alert("El nombre no puede estar vacío"); return; }
+          if (nuevoNombre !== nombreOriginal && personasRegistradas.has(nuevoNombre)) { alert("Ya existe una persona con ese nombre"); return; }
           if (nuevoNombre !== nombreOriginal) {
               personasRegistradas.set(nuevoNombre, nuevoPuesto);
               personasRegistradas.delete(nombreOriginal);
@@ -2068,7 +2247,6 @@
       inputPuesto.addEventListener('keypress', (e) => { if (e.key === 'Enter') guardarEdicion(); });
       inputNombre.addEventListener('keydown', (e) => { if (e.key === 'Escape') cancelarEdicion(); });
       inputPuesto.addEventListener('keydown', (e) => { if (e.key === 'Escape') cancelarEdicion(); });
-      
       inputNombre.focus();
   }
   
@@ -2076,7 +2254,7 @@
       let cont=document.getElementById("listaPersonasContainer"); 
       if(!cont) return; 
       if(personasRegistradas.size===0){ 
-          cont.innerHTML='<p style="text-align:center; color:#6f8aaa;">No hay personas registradas</p>'; 
+          cont.innerHTML='<p style="text-align:center; color:var(--text-faint);">No hay personas registradas</p>'; 
           return; 
       } 
       let html=""; 
@@ -2095,9 +2273,7 @@
         b.addEventListener('click', function(e) {
           e.stopPropagation();
           let nom = this.getAttribute('data-nombre');
-          if(confirm(`¿Eliminar a "${nom}"? Se eliminarán sus guardias y notas.`)){ 
-            eliminarPersonaCompleta(nom); 
-          }
+          if(confirm(`¿Eliminar a "${nom}"? Se eliminarán sus guardias y notas.`)) eliminarPersonaCompleta(nom); 
         });
       });
       
@@ -2121,9 +2297,7 @@
         if(g.personNames.includes(nom)) {
           g.personNames = g.personNames.filter(n => n !== nom);
           if(g.personNames.length > 0) nuevaListaG.push(g);
-        } else {
-          nuevaListaG.push(g);
-        }
+        } else nuevaListaG.push(g);
       });
       if(nuevaListaG.length === 0) guards.delete(f);
       else guards.set(f, nuevaListaG);
@@ -2134,9 +2308,7 @@
         if(a.responsables.includes(nom)) {
           a.responsables = a.responsables.filter(n => n !== nom);
           if(a.responsables.length > 0) nuevaListaA.push(a);
-        } else {
-          nuevaListaA.push(a);
-        }
+        } else nuevaListaA.push(a);
       });
       if(nuevaListaA.length === 0) apuntes.delete(f);
       else apuntes.set(f, nuevaListaA);
@@ -2145,16 +2317,8 @@
     saveToLocal(); 
     renderCurrentView(); 
     actualizarListaPersonasModal();
-    if (guardiaDropdown) {
-      guardiaDropdown.refresh();
-      const sel = guardiaDropdown.getSelected();
-      guardiaDropdown.setSelected(sel);
-    }
-    if (apunteDropdown) {
-      apunteDropdown.refresh();
-      const sel = apunteDropdown.getSelected();
-      apunteDropdown.setSelected(sel);
-    }
+    if (guardiaDropdown) { guardiaDropdown.refresh(); guardiaDropdown.setSelected(guardiaDropdown.getSelected()); }
+    if (apunteDropdown) { apunteDropdown.refresh(); apunteDropdown.setSelected(apunteDropdown.getSelected()); }
     alert(`✅ "${nom}" eliminado de guardias y notas`); 
   }
   
@@ -2163,11 +2327,8 @@
   function abrirModalPersonas(modalOrigen) {
     if (modalOrigen) {
       window._modalOrigen = modalOrigen;
-      if (modalOrigen === 'apunte') {
-        document.getElementById("apunteModal").style.display = "none";
-      } else if (modalOrigen === 'guardia') {
-        document.getElementById("guardiaModal").style.display = "none";
-      }
+      if (modalOrigen === 'apunte') document.getElementById("apunteModal").style.display = "none";
+      else if (modalOrigen === 'guardia') document.getElementById("guardiaModal").style.display = "none";
     }
     actualizarListaPersonasModal(); 
     document.getElementById("personasModal").style.display = "flex"; 
@@ -2177,17 +2338,12 @@
     document.getElementById("personasModal").style.display="none"; 
     document.getElementById("nuevaPersonaNombre").value=""; 
     document.getElementById("nuevaPersonaPuesto").value="";
-    
     if (window._modalOrigen === 'apunte') {
       document.getElementById("apunteModal").style.display = "flex";
-      if (apunteDropdown) {
-        apunteDropdown.refresh();
-      }
+      if (apunteDropdown) apunteDropdown.refresh();
     } else if (window._modalOrigen === 'guardia') {
       document.getElementById("guardiaModal").style.display = "flex";
-      if (guardiaDropdown) {
-        guardiaDropdown.refresh();
-      }
+      if (guardiaDropdown) guardiaDropdown.refresh();
     }
     window._modalOrigen = null;
   }
@@ -2202,12 +2358,8 @@
     document.getElementById("nuevaPersonaNombre").value=""; 
     document.getElementById("nuevaPersonaPuesto").value=""; 
     actualizarListaPersonasModal();
-    if (guardiaDropdown) {
-      guardiaDropdown.refresh();
-    }
-    if (apunteDropdown) {
-      apunteDropdown.refresh();
-    }
+    if (guardiaDropdown) guardiaDropdown.refresh();
+    if (apunteDropdown) apunteDropdown.refresh();
     alert(`✅ "${nom}" agregado`); 
   }
   
@@ -2234,12 +2386,8 @@
     let personas = obtenerPersonasConGuardias();
     let personasNotas = new Set();
     for (let [fecha, listaNotas] of apuntes.entries()) {
-      (listaNotas || []).forEach(nota => {
-        let responsables = nota.responsables || [];
-        responsables.forEach(nom => personasNotas.add(nom));
-      });
+      (listaNotas || []).forEach(nota => (nota.responsables || []).forEach(nom => personasNotas.add(nom)));
     }
-    
     let todasPersonas = new Set();
     personas.forEach(([nom]) => todasPersonas.add(nom));
     personasNotas.forEach(nom => todasPersonas.add(nom));
@@ -2255,39 +2403,27 @@
     div.style.zIndex='17000';
     
     let optionsHtml = `<option value="todos">📋 Todos</option>`;
-    let personasOrdenadas = Array.from(todasPersonas).sort();
-    personasOrdenadas.forEach(nom => {
+    Array.from(todasPersonas).sort().forEach(nom => {
       optionsHtml += `<option value="${nom.replace(/"/g,'&quot;')}">${nom}</option>`;
     });
     
     div.innerHTML=`<div class="modal-content"><h3>${tipo==='whatsapp'?'📱 Enviar WhatsApp':'✉️ Enviar Correo'}</h3>
-      <select id="personaSelect" style="margin-bottom:12px;">
-        ${optionsHtml}
-      </select>
-      <div style="font-size:0.7rem; color:#6f8aaa; text-align:center; margin-bottom:8px;">⬇️ Selecciona una persona para enviar SOLO sus guardias y notas, o "Todos" para enviar todo</div>
+      <select id="personaSelect" style="margin-bottom:12px;">${optionsHtml}</select>
+      <div style="font-size:0.7rem; color:var(--text-faint); text-align:center; margin-bottom:8px;">⬇️ Selecciona una persona para enviar SOLO sus guardias y notas, o "Todos" para enviar todo</div>
       <div class="modal-buttons"><button id="confirmarEnvio" class="btn-primary">Enviar</button><button id="cancelarEnvio" class="btn-secondary">Cancelar</button></div></div>`; 
     document.body.appendChild(div); 
     
     document.getElementById('confirmarEnvio').onclick=()=>{ 
       let nom=document.getElementById('personaSelect').value; 
-      let msg = "";
-      if(nom === "todos" || !nom) {
-        msg = generarMensajeTodos();
-      } else {
-        msg = generarMensajeParaPersona(nom);
-      }
-      if(tipo==='whatsapp') {
-        window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(msg)}`,'_blank'); 
-      } else {
-        window.location.href=`mailto:?subject=${encodeURIComponent('Reporte de Guardias y Notas')}&body=${encodeURIComponent(msg)}`; 
-      }
+      let msg = (nom === "todos" || !nom) ? generarMensajeTodos() : generarMensajeParaPersona(nom);
+      if(tipo==='whatsapp') window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(msg)}`,'_blank'); 
+      else window.location.href=`mailto:?subject=${encodeURIComponent('Reporte de Guardias y Notas')}&body=${encodeURIComponent(msg)}`; 
       div.remove(); 
       Swal.fire('Éxito',`Se abrió ${tipo==='whatsapp'?'WhatsApp':'correo'}`, 'success'); 
     }; 
     document.getElementById('cancelarEnvio').onclick=()=>div.remove(); 
   }
   
-  // ===== FUNCIONES EXPORTAR E IMPORTAR =====
   async function exportarJSON(){ 
     let data={
       version:"2.0",
@@ -2326,51 +2462,26 @@
       reader.onload=async function(e){ 
         try{ 
           let imp=JSON.parse(e.target.result);
-          let nuevosGuards=imp.guards||[];
-          let nuevosHorarios=imp.horarios||[];
-          let nuevosApuntes=imp.apuntes||[];
-          let nuevasPersonas=imp.personasRegistradas||[];
-          
-          guards.clear();
-          horarios.clear();
-          apuntes.clear();
-          personasRegistradas.clear();
-
-          let legacyHorarios = new Map(nuevosHorarios);
-          for(let [f,h] of nuevosHorarios) {
-            horarios.set(f,h);
-          }
-          
+          guards.clear(); horarios.clear(); apuntes.clear(); personasRegistradas.clear();
+          let legacyHorarios = new Map(imp.horarios || []);
+          for(let [f,h] of legacyHorarios) horarios.set(f,h);
           let agregados=0; 
-          for(let [f,gVal] of nuevosGuards){ 
+          for(let [f,gVal] of (imp.guards || [])){ 
             let norm = normalizarGuardsEntry(gVal, legacyHorarios.get(f));
-            if (norm.length > 0) {
-              guards.set(f, norm);
-              agregados += norm.length;
-            }
+            if (norm.length > 0) { guards.set(f, norm); agregados += norm.length; }
           } 
-          
           let notasAgregadas=0;
-          for(let [f,aVal] of nuevosApuntes) {
+          for(let [f,aVal] of (imp.apuntes || [])) {
             let norm = normalizarApuntesEntry(aVal);
-            if (norm.length > 0) {
-              apuntes.set(f, norm);
-              notasAgregadas += norm.length;
-            }
+            if (norm.length > 0) { apuntes.set(f, norm); notasAgregadas += norm.length; }
           }
-          
           let personasAgregadas = 0;
-          for(let [nom, pue] of nuevasPersonas) {
+          for(let [nom, pue] of (imp.personasRegistradas || [])) {
             personasRegistradas.set(nom, pue);
             personasAgregadas++;
           }
-          guardarPersonas();
-          
-          saveToLocal(); 
-          renderCurrentView(); 
-          
-          let msg = `Datos reemplazados. Cargados: ${agregados} guardias, ${notasAgregadas} notas, ${personasAgregadas} personas`;
-          Swal.fire('Importación', msg, 'success'); 
+          guardarPersonas(); saveToLocal(); renderCurrentView(); 
+          Swal.fire('Importación', `Datos reemplazados. Cargados: ${agregados} guardias, ${notasAgregadas} notas, ${personasAgregadas} personas`, 'success'); 
           resolve(true); 
         }catch(err){ 
           Swal.fire('Error','Formato inválido','error'); 
@@ -2382,7 +2493,6 @@
     }); 
   }
 
-  // ==================== SELECTOR DE EVENTOS DEL DÍA (CUANDO HAY VARIOS O EN SÁBADO) ====================
   function openDayActionsModal(d) {
     let modal = document.getElementById("dayActionsModal");
     let title = document.getElementById("dayActionsTitle");
@@ -2394,13 +2504,12 @@
     let listaA = getApuntesDelDia(d);
 
     title.innerHTML = `📅 ${d} (${getDayOfWeekSpanish(d)})`;
-
     let html = '';
 
     if (sat) {
-      html += `<div style="font-weight:700; font-size:0.8rem; color:#1a5d8c; margin:6px 0;">🛡️ Guardias registradas (${listaG.length})</div>`;
+      html += `<div style="font-weight:700; font-size:0.8rem; color:var(--text-brand); margin:6px 0;">🛡️ Guardias registradas (${listaG.length})</div>`;
       if (listaG.length === 0) {
-        html += `<div style="font-size:0.78rem; color:#6f8aaa; margin-bottom:10px;">Sin guardias asignadas este sábado.</div>`;
+        html += `<div style="font-size:0.78rem; color:var(--text-faint); margin-bottom:10px;">Sin guardias asignadas este sábado.</div>`;
       } else {
         listaG.forEach(g => {
           let nombres = g.personNames.join(", ");
@@ -2408,7 +2517,7 @@
           html += `<div class="day-action-card" style="border-left:4px solid ${g.color};">
             <div class="day-action-card-info">
               <strong>👤 ${escapeHtml(nombres)}</strong><br>
-              <span style="color:#4a7a9e; font-size:0.74rem;">💼 ${escapeHtml(g.position)}${horarioTxt}</span>
+              <span style="color:var(--text-muted); font-size:0.74rem;">💼 ${escapeHtml(g.position)}${horarioTxt}</span>
             </div>
             <div class="day-action-card-btns">
               <button class="btn-secondary" style="padding:4px 10px; font-size:0.72rem;" onclick="closeDayActionsModal(); showHistoryModal('${d}', '${g.id}')">📜</button>
@@ -2421,7 +2530,7 @@
 
     html += `<div style="font-weight:700; font-size:0.8rem; color:#c26b1a; margin:10px 0 6px 0;">📝 Notas registradas (${listaA.length})</div>`;
     if (listaA.length === 0) {
-      html += `<div style="font-size:0.78rem; color:#6f8aaa; margin-bottom:10px;">Sin notas registradas en esta fecha.</div>`;
+      html += `<div style="font-size:0.78rem; color:var(--text-faint); margin-bottom:10px;">Sin notas registradas en esta fecha.</div>`;
     } else {
       listaA.forEach(a => {
         let resp = (a.responsables || []).join(", ");
@@ -2429,7 +2538,7 @@
         html += `<div class="day-action-card" style="border-left:4px solid ${color};">
           <div class="day-action-card-info">
             <strong>📌 ${escapeHtml(a.titulo)}</strong><br>
-            <span style="color:#4a7a9e; font-size:0.74rem;">👤 ${escapeHtml(resp)} · 🕒 ${escapeHtml(a.horario || 'Sin horario')}</span>
+            <span style="color:var(--text-muted); font-size:0.74rem;">👤 ${escapeHtml(resp)} · 🕒 ${escapeHtml(a.horario || 'Sin horario')}</span>
           </div>
           <div class="day-action-card-btns">
             ${soloLectura 
@@ -2442,23 +2551,17 @@
     }
 
     body.innerHTML = html;
-
     let footerHtml = '';
     if (!soloLectura) {
-      if (sat) {
-        footerHtml += `<button class="btn-primary" onclick="closeDayActionsModal(); openModalForDate('${d}', null)">➕ Agregar guardia</button>`;
-      }
+      if (sat) footerHtml += `<button class="btn-primary" onclick="closeDayActionsModal(); openModalForDate('${d}', null)">➕ Agregar guardia</button>`;
       footerHtml += `<button class="btn-warning" onclick="closeDayActionsModal(); openApunteModal('${d}', null)">📝 Agregar nota</button>`;
     }
     footerHtml += `<button class="btn-secondary" onclick="closeDayActionsModal()">Cerrar</button>`;
     footer.innerHTML = footerHtml;
-
     modal.style.display = "flex";
   }
 
-  function closeDayActionsModal() {
-    document.getElementById("dayActionsModal").style.display = "none";
-  }
+  function closeDayActionsModal() { document.getElementById("dayActionsModal").style.display = "none"; }
 
   function verDetalleNotaSoloLectura(d, apunteId) {
     let exist = findApunteById(d, apunteId);
@@ -2491,7 +2594,7 @@
     modal.setAttribute("data-current-id",g.id); 
     let nombres = g.personNames || [g.personName];
     let horarioTxt = (g.entrada && g.salida) ? `<br>🕒 ${g.entrada} - ${g.salida}` : '';
-    let html=`<div style="background:#eef3fc; padding:12px; border-radius:1rem;"><strong>📅 ${d} (${getDayOfWeekSpanish(d)})</strong><br>👤 ${nombres.join(", ")}<br>💼 ${g.position}${horarioTxt}</div>`; 
+    let html=`<div style="background:var(--surface-pill); padding:12px; border-radius:1rem;"><strong>📅 ${d} (${getDayOfWeekSpanish(d)})</strong><br>👤 ${nombres.join(", ")}<br>💼 ${g.position}${horarioTxt}</div>`; 
     if(g.history?.length){ 
       html+=`<div class="history-list"><strong>📜 ${g.history.length} cambios</strong><br>`; 
       [...g.history].reverse().forEach(e=>{ 
@@ -2508,9 +2611,8 @@
   
   function openApunteModal(d, apunteId = null){ 
     if(soloLectura){ 
-      if (apunteId) {
-        verDetalleNotaSoloLectura(d, apunteId);
-      } else {
+      if (apunteId) verDetalleNotaSoloLectura(d, apunteId);
+      else {
         let lista = getApuntesDelDia(d);
         if (lista.length > 0) verDetalleNotaSoloLectura(d, lista[0].id);
         else alert("No hay nota registrada para esta fecha");
@@ -2521,10 +2623,7 @@
     let modal=document.getElementById("apunteModal"); 
     currentApunteOriginalDate = d;
     currentEditApunteId = apunteId;
-    
-    let fechaDisplay = document.getElementById("apunteFechaDisplay");
-    fechaDisplay.innerHTML = `<strong>📅 Fecha actual:</strong> ${d} (${getDayOfWeekSpanish(d)})`;
-    
+    document.getElementById("apunteFechaDisplay").innerHTML = `<strong>📅 Fecha actual:</strong> ${d} (${getDayOfWeekSpanish(d)})`;
     document.getElementById("apunteFecha").value = d;
     
     let exist = apunteId ? findApunteById(d, apunteId) : null;
@@ -2544,9 +2643,7 @@
           document.getElementById("apuntePersonPosition").value = "";
         }
       });
-    } else {
-      apunteDropdown.refresh();
-    }
+    } else apunteDropdown.refresh();
     
     llenarSelectoresApunte("", "", "", "");
     
@@ -2557,35 +2654,23 @@
         apunteDropdown.setSelected(exist.responsables);
         if (exist.responsables.length === 1 && personasRegistradas.has(exist.responsables[0])) {
           document.getElementById("apuntePersonPosition").value = personasRegistradas.get(exist.responsables[0]) || exist.puesto;
-        } else {
-          document.getElementById("apuntePersonPosition").value = exist.puesto || "";
-        }
+        } else document.getElementById("apuntePersonPosition").value = exist.puesto || "";
       }
-      if(exist.color) {
-        colorInput.value=exist.color;
-        preview.style.background=exist.color;
-      } else {
-        colorInput.value="#f59e0b";
-        preview.style.background="#f59e0b";
-      }
+      colorInput.value = exist.color || "#f59e0b";
+      preview.style.background = exist.color || "#f59e0b";
       if(exist.horario && exist.horario !== "Sin horario") {
         let partes = exist.horario.split(" - ");
         if(partes.length === 2) {
-          let entrada = partes[0].split(":");
-          let salida = partes[1].split(":");
-          if(entrada.length === 2 && salida.length === 2) {
-            llenarSelectoresApunte(entrada[0], entrada[1], salida[0], salida[1]);
-          }
+          let entrada = partes[0].split(":"), salida = partes[1].split(":");
+          if(entrada.length === 2 && salida.length === 2) llenarSelectoresApunte(entrada[0], entrada[1], salida[0], salida[1]);
         }
       }
       document.getElementById("deleteApunteBtn").style.display="inline-block"; 
     } else { 
-      tituloInput.value=""; 
-      textoArea.value="";
+      tituloInput.value=""; textoArea.value="";
       apunteDropdown.setSelected([]);
       document.getElementById("apuntePersonPosition").value="";
-      colorInput.value="#f59e0b";
-      preview.style.background="#f59e0b";
+      colorInput.value="#f59e0b"; preview.style.background="#f59e0b";
       llenarSelectoresApunte("", "", "", "");
       document.getElementById("deleteApunteBtn").style.display="none"; 
     } 
@@ -2597,9 +2682,7 @@
     document.getElementById("apunteTitulo").value=""; 
     document.getElementById("apunteTexto").value="";
     document.getElementById("apuntePersonPosition").value="";
-    currentApunteOriginalDate = null;
-    currentEditApunteId = null;
-    window._modalOrigen = null;
+    currentApunteOriginalDate = null; currentEditApunteId = null; window._modalOrigen = null;
   }
   
   function saveApunteFromModal(){ 
@@ -2614,26 +2697,13 @@
     let sH=document.getElementById("apunteHoraSalidaH").value;
     let sM=document.getElementById("apunteHoraSalidaM").value;
     
-    if(!newDate){ 
-      alert("Debe seleccionar una fecha"); 
-      return; 
+    if(!newDate){ alert("Debe seleccionar una fecha"); return; }
+    if(!titulo){ alert("El título de la nota es obligatorio"); return; } 
+    if(responsables.length === 0){ alert("Debe seleccionar al menos un responsable"); return; }
+    if(eH && eM && sH && sM && !validarHorario(eH, eM, sH, sM)) {
+      alert("La hora de salida debe ser posterior a la entrada");
+      return;
     }
-    if(!titulo){ 
-      alert("El título de la nota es obligatorio"); 
-      return; 
-    } 
-    if(responsables.length === 0){ 
-      alert("Debe seleccionar al menos un responsable"); 
-      return; 
-    }
-    
-    if(eH && eM && sH && sM) {
-      if(!validarHorario(eH, eM, sH, sM)) {
-        alert("La hora de salida debe ser posterior a la entrada");
-        return;
-      }
-    }
-    
     saveApunteWithOptionalMove(currentApunteOriginalDate, currentEditApunteId, newDate, titulo, texto, responsables, puesto, eH, eM, sH, sM, color); 
     closeApunteModal(); 
   }
@@ -2641,27 +2711,19 @@
   function deleteApunteFromModal(){ 
     let d = currentApunteOriginalDate || document.getElementById("apunteFecha").value;
     if(!d || !currentEditApunteId) return;
-    if(confirm(`¿Eliminar esta nota del ${d}?`)){ 
-      removeApunte(d, currentEditApunteId); 
-      closeApunteModal(); 
-    } 
+    if(confirm(`¿Eliminar esta nota del ${d}?`)){ removeApunte(d, currentEditApunteId); closeApunteModal(); } 
   }
   
   function renderCurrentView(){ 
     if(currentView==="day") {
       if(!currentSelectedDate || currentSelectedDate === "") {
         let fecha = new Date(currentYear, currentMonth, 1);
-        while(fecha.getDay() !== 6) {
-          fecha.setDate(fecha.getDate() + 1);
-        }
+        while(fecha.getDay() !== 6) fecha.setDate(fecha.getDate() + 1);
         currentSelectedDate = `${fecha.getFullYear()}-${String(fecha.getMonth()+1).padStart(2,'0')}-${String(fecha.getDate()).padStart(2,'0')}`;
       }
       renderDayView(); 
-    } else if(currentView==="month") { 
-      renderMonthView(); 
-    } else { 
-      renderYearView(); 
-    }
+    } else if(currentView==="month") renderMonthView(); 
+    else renderYearView(); 
     updateNav(); 
     saveToLocal(); 
   }
@@ -2675,9 +2737,7 @@
     
     if(!d || d === "") {
       let fecha = new Date(currentYear, currentMonth, 1);
-      while(fecha.getDay() !== 6) {
-        fecha.setDate(fecha.getDate() + 1);
-      }
+      while(fecha.getDay() !== 6) fecha.setDate(fecha.getDate() + 1);
       d = `${fecha.getFullYear()}-${String(fecha.getMonth()+1).padStart(2,'0')}-${String(fecha.getDate()).padStart(2,'0')}`;
       currentSelectedDate = d;
     }
@@ -2685,13 +2745,8 @@
     let partes = d.split('-');
     let fechaObj = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1])-1, parseInt(partes[2])));
     let fechaFormateada = fechaObj.toLocaleDateString('es-ES', {
-      weekday: 'long', 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric',
-      timeZone: 'UTC'
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'
     });
-    
     fechaFormateada = fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1);
     
     let guardiasHtml = '';
@@ -2699,11 +2754,11 @@
       listaG.forEach(g => {
         let nombres = g.personNames || [g.personName];
         let horarioTxt = (g.entrada && g.salida) ? `<br>🕒 ${g.entrada} - ${g.salida}` : '';
-        guardiasHtml += `<div style="margin-top:0.75rem; border-left:4px solid ${g.color}; padding:12px; background:${g.color}12; border-radius:1rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        guardiasHtml += `<div style="margin-top:0.75rem; border-left:4px solid ${g.color}; padding:12px; background:${g.color}18; border-radius:1rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div style="cursor:pointer; flex:1;" onclick="showHistoryModal('${d}', '${g.id}')">
             <strong>👤 ${escapeHtml(nombres.join(", "))}</strong> · ${escapeHtml(g.position)}
             ${horarioTxt}
-            <div style="margin-top:4px; font-size:0.78rem; color:#4a7a9e;">📜 ${g.history?.length || 0} cambios</div>
+            <div style="margin-top:4px; font-size:0.78rem; color:var(--text-muted);">📜 ${g.history?.length || 0} cambios</div>
           </div>
           ${!soloLectura ? `<button class="btn-primary" style="padding:5px 12px; font-size:0.75rem;" onclick="openModalForDate('${d}', '${g.id}')">✏️ Editar</button>` : ''}
         </div>`;
@@ -2717,7 +2772,7 @@
       listaA.forEach(a => {
         let color = a.color || '#f59e0b';
         let responsables = a.responsables || ["Sin responsable"];
-        notasHtml += `<div style="margin-top:0.75rem; background:${color}15; border-left:4px solid ${color}; padding:12px; border-radius:1rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        notasHtml += `<div style="margin-top:0.75rem; background:${color}18; border-left:4px solid ${color}; padding:12px; border-radius:1rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div style="flex:1;">
             <strong>📌 ${escapeHtml(a.titulo)}</strong><br>
             👤 ${escapeHtml(responsables.join(", "))} · ${escapeHtml(a.puesto || "Sin puesto")}<br>
@@ -2732,10 +2787,10 @@
       });
     }
     
-    cont.innerHTML = `<div style="background:white; border-radius:1.5rem; padding:1rem;">
-      <h2 style="color:#1a5d8c; font-size:1.2rem; word-break:break-word;">${fechaFormateada}</h2>
-      <div style="margin:1rem 0; padding:1rem; background:#f5faff; border-radius:1rem;">
-        <span style="background:${sat?'#e2f0e8':'#feeceb'}; padding:4px 14px; border-radius:40px; display:inline-block; margin-bottom:12px;">
+    cont.innerHTML = `<div style="background:var(--surface); border-radius:1.5rem; padding:1rem;">
+      <h2 style="color:var(--text-brand); font-size:1.2rem; word-break:break-word;">${fechaFormateada}</h2>
+      <div style="margin:1rem 0; padding:1rem; background:var(--surface-alt); border-radius:1rem;">
+        <span style="background:${sat?'#e2f0e8':'#feeceb'}; color:${sat?'#0a5e3e':'#bc1c2e'}; padding:4px 14px; border-radius:40px; display:inline-block; margin-bottom:12px; font-weight:600; font-size:0.78rem;">
           ${sat?'✅ SÁBADO':'❌ ' + getDayOfWeekSpanish(d).toUpperCase()}
         </span>
         ${guardiasHtml}
@@ -2753,10 +2808,7 @@
       e.stopPropagation();
       let nd = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1])-1, parseInt(partes[2])));
       nd.setUTCDate(nd.getUTCDate() - 1);
-      let año = nd.getUTCFullYear();
-      let mes = String(nd.getUTCMonth() + 1).padStart(2, '0');
-      let dia = String(nd.getUTCDate()).padStart(2, '0');
-      currentSelectedDate = `${año}-${mes}-${dia}`;
+      currentSelectedDate = `${nd.getUTCFullYear()}-${String(nd.getUTCMonth() + 1).padStart(2, '0')}-${String(nd.getUTCDate()).padStart(2, '0')}`;
       renderCurrentView();
     });
     
@@ -2764,22 +2816,12 @@
       e.stopPropagation();
       let nd = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1])-1, parseInt(partes[2])));
       nd.setUTCDate(nd.getUTCDate() + 1);
-      let año = nd.getUTCFullYear();
-      let mes = String(nd.getUTCMonth() + 1).padStart(2, '0');
-      let dia = String(nd.getUTCDate()).padStart(2, '0');
-      currentSelectedDate = `${año}-${mes}-${dia}`;
+      currentSelectedDate = `${nd.getUTCFullYear()}-${String(nd.getUTCMonth() + 1).padStart(2, '0')}-${String(nd.getUTCDate()).padStart(2, '0')}`;
       renderCurrentView();
     });
     
-    document.getElementById("dayAddGuardia")?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openModalForDate(currentSelectedDate, null);
-    });
-    
-    document.getElementById("dayAddApunte")?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openApunteModal(currentSelectedDate, null);
-    });
+    document.getElementById("dayAddGuardia")?.addEventListener("click", (e) => { e.stopPropagation(); openModalForDate(currentSelectedDate, null); });
+    document.getElementById("dayAddApunte")?.addEventListener("click", (e) => { e.stopPropagation(); openApunteModal(currentSelectedDate, null); });
   }
   
   function renderMonthView(){ 
@@ -2802,8 +2844,8 @@
           let nombres = g.personNames || [g.personName];
           let nombreMostrar = nombres.length > 2 ? nombres.slice(0,2).join(", ") + ` +${nombres.length-2}` : nombres.join(", ");
           let gColor = g.color || '#1a5d8c';
-          badgesHtml += `<div class="guardia-item-block" data-date="${dateStr}" data-gid="${g.id}" style="border-left-color:${gColor}; background:${gColor}15;">
-            <div class="guardia-badge" style="color:#0a3a5c;">👤 ${escapeHtml(nombreMostrar)}<br><small>${escapeHtml(g.position)}</small>${g.history?.length?' 📜':''}</div>
+          badgesHtml += `<div class="guardia-item-block" data-date="${dateStr}" data-gid="${g.id}" style="border-left-color:${gColor}; background:${gColor}22;">
+            <div class="guardia-badge">👤 ${escapeHtml(nombreMostrar)}<br><small>${escapeHtml(g.position)}</small>${g.history?.length?' 📜':''}</div>
             ${(g.entrada && g.salida) ? `<div class="horario-badge">🕒 ${g.entrada}-${g.salida}</div>` : ''}
           </div>`;
         });
@@ -2817,7 +2859,7 @@
           let color = a.color || '#f59e0b';
           let responsables = a.responsables || ["Sin responsable"];
           let respCorto = responsables.length > 2 ? responsables.slice(0,2).join(", ") + ` +${responsables.length-2}` : responsables.join(", ");
-          badgesHtml += `<div class="apunte-badge" data-apunte="${dateStr}" data-aid="${a.id}" style="border-left:3px solid ${color}; background:${color}18;" title="${escapeHtml(a.titulo)}: ${escapeHtml(a.texto)}">📝 ${escapeHtml(tituloCorto)}<br><small>${escapeHtml(respCorto)}</small></div>`; 
+          badgesHtml += `<div class="apunte-badge" data-apunte="${dateStr}" data-aid="${a.id}" style="border-left:3px solid ${color}; background:${color}22;" title="${escapeHtml(a.titulo)}: ${escapeHtml(a.texto)}">📝 ${escapeHtml(tituloCorto)}<br><small>${escapeHtml(respCorto)}</small></div>`; 
         });
       }
 
@@ -2861,60 +2903,35 @@
     document.querySelectorAll('.guardia-item-block').forEach(b => {
       b.addEventListener('click', (e) => { 
         e.stopPropagation(); 
-        let fecha = b.dataset.date;
-        let gid = b.dataset.gid;
-        currentSelectedDate = fecha;
-        showHistoryModal(fecha, gid); 
+        currentSelectedDate = b.dataset.date;
+        showHistoryModal(b.dataset.date, b.dataset.gid); 
       });
     });
 
     document.querySelectorAll('.apunte-badge').forEach(b => {
       b.addEventListener('click', (e) => {
         e.stopPropagation();
-        let date = b.dataset.apunte;
-        let aid = b.dataset.aid;
+        let date = b.dataset.apunte, aid = b.dataset.aid;
         currentSelectedDate = date;
-        if (soloLectura) {
-          verDetalleNotaSoloLectura(date, aid);
-        } else {
-          openApunteModal(date, aid);
-        }
+        if (soloLectura) verDetalleNotaSoloLectura(date, aid);
+        else openApunteModal(date, aid);
       });
     });
 
     document.querySelectorAll('.day-cell').forEach(cell => { 
-      let date = cell.dataset.date; 
-      let isSat = isSaturday(date);
-      
+      let date = cell.dataset.date, isSat = isSaturday(date);
       cell.addEventListener('click', (e) => { 
         if(e.target.closest('.guardia-item-block') || e.target.closest('.apunte-badge') || e.target.closest('.day-quick-add')) return; 
         currentSelectedDate = date;
-        let listaG = getGuardiasDelDia(date);
-        let listaA = getApuntesDelDia(date);
-
+        let listaG = getGuardiasDelDia(date), listaA = getApuntesDelDia(date);
         if (isSat) {
           if (listaG.length === 0 && listaA.length === 0) {
-            if (!soloLectura) {
-              openDayActionsModal(date);
-            } else {
-              Swal.fire({
-                title: "Sin eventos",
-                text: `El ${date} (${getDayOfWeekSpanish(date)}) no tiene guardias ni notas asignadas`,
-                icon: "info",
-                confirmButtonColor: "#1a5d8c"
-              });
-            }
-          } else {
-            openDayActionsModal(date);
-          }
+            if (!soloLectura) openDayActionsModal(date);
+            else Swal.fire({ title: "Sin eventos", text: `El ${date} (${getDayOfWeekSpanish(date)}) no tiene guardias ni notas asignadas`, icon: "info", confirmButtonColor: "#1a5d8c" });
+          } else openDayActionsModal(date);
         } else {
-          if (listaA.length === 0) {
-            if (!soloLectura) {
-              openApunteModal(date, null);
-            }
-          } else {
-            openDayActionsModal(date);
-          }
+          if (listaA.length === 0) { if (!soloLectura) openApunteModal(date, null); }
+          else openDayActionsModal(date);
         }
       }); 
     }); 
@@ -2926,24 +2943,19 @@
       let monthName=new Date(y,m,1).toLocaleString('es',{month:'long'}),daysInMonth=new Date(y,m+1,0).getDate(),saturdays=[]; 
       for(let d=1;d<=daysInMonth;d++){ 
         let ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; 
-        if(isSaturday(ds)){ 
-          let listaG=getGuardiasDelDia(ds), listaA=getApuntesDelDia(ds); 
-          saturdays.push({day:d, guardias:listaG, notas:listaA, dateStr:ds}); 
-        } 
+        if(isSaturday(ds)) saturdays.push({day:d, guardias:getGuardiasDelDia(ds), notas:getApuntesDelDia(ds), dateStr:ds}); 
       } 
       html+=`<div class="month-card"><div class="month-title">${monthName.toUpperCase()}</div>`; 
       saturdays.forEach(s=>{ 
         let guardiasHtml = '';
-        let bgCol = '#f9fbfe';
+        let bgStyle = '';
         if (s.guardias.length > 0) {
-          bgCol = s.guardias[0].color + '15';
+          bgStyle = `background:${s.guardias[0].color}20;`;
           guardiasHtml = s.guardias.map(g => {
             let hTxt = (g.entrada && g.salida) ? ` (🕒 ${g.entrada}-${g.salida})` : '';
             return `<div style="font-size:0.72rem; margin-top:2px;">👤 ${escapeHtml(g.personNames.join(", "))}${hTxt}</div>`;
           }).join('');
-        } else {
-          guardiasHtml = ` · 🔘 Sin asignar`;
-        }
+        } else guardiasHtml = ` · 🔘 Sin asignar`;
 
         let notasHtml = '';
         if (s.notas.length > 0) {
@@ -2952,8 +2964,7 @@
             return `<div style="font-size:0.62rem; margin-top:3px; color:#c26b1a;">📌 ${escapeHtml(n.titulo)}${resp ? ` · 👤 ${escapeHtml(resp)}` : ''}</div>`;
           }).join('');
         }
-
-        html+=`<div style="margin:6px 0; padding:8px; border-radius:14px; background:${bgCol}; cursor:pointer;" onclick="openDayActionsModal('${s.dateStr}')"><strong>${s.day}</strong>${guardiasHtml}${notasHtml}</div>`; 
+        html+=`<div class="year-sat-row" style="margin:6px 0; padding:8px; border-radius:14px; ${bgStyle} cursor:pointer;" onclick="openDayActionsModal('${s.dateStr}')"><strong>${s.day}</strong>${guardiasHtml}${notasHtml}</div>`; 
       }); 
       html+=`</div>`; 
     } 
@@ -2967,8 +2978,7 @@
     let modal=document.getElementById("guardiaModal"); 
     document.getElementById("modalDate").value=d; 
     modal.setAttribute("data-date",d); 
-    currentEditOriginalDate=d; 
-    currentEditGuardiaId=guardiaId;
+    currentEditOriginalDate=d; currentEditGuardiaId=guardiaId;
 
     let ex = guardiaId ? findGuardiaById(d, guardiaId) : null;
     let eH='',eM='',sH='',sM=''; 
@@ -2982,13 +2992,9 @@
       guardiaDropdown = crearDropdownCheckbox('guardiaDropdownContainer', [], function(selected) {
         if (selected.length === 1 && personasRegistradas.has(selected[0])) {
           document.getElementById("personPosition").value = personasRegistradas.get(selected[0]);
-        } else if (selected.length !== 1) {
-          document.getElementById("personPosition").value = "";
-        }
+        } else if (selected.length !== 1) document.getElementById("personPosition").value = "";
       });
-    } else {
-      guardiaDropdown.refresh();
-    }
+    } else guardiaDropdown.refresh();
     
     if(ex){ 
       document.getElementById("modalTitle").innerText="✏️ Editar Guardia (puedes cambiar fecha)"; 
@@ -2996,9 +3002,7 @@
         guardiaDropdown.setSelected(ex.personNames);
         if (ex.personNames.length === 1 && personasRegistradas.has(ex.personNames[0])) {
           document.getElementById("personPosition").value = personasRegistradas.get(ex.personNames[0]) || ex.position;
-        } else {
-          document.getElementById("personPosition").value = ex.position || "";
-        }
+        } else document.getElementById("personPosition").value = ex.position || "";
       }
       document.getElementById("personColor").value=ex.color; 
       document.getElementById("colorPreview").style.background=ex.color; 
@@ -3016,11 +3020,7 @@
     modal.style.display="flex"; 
   }
   
-  function closeModal(){ 
-    document.getElementById("guardiaModal").style.display="none"; 
-    currentEditOriginalDate=null;
-    currentEditGuardiaId=null;
-  }
+  function closeModal(){ document.getElementById("guardiaModal").style.display="none"; currentEditOriginalDate=null; currentEditGuardiaId=null; }
   
   function saveFromModal(){ 
     let newDate=document.getElementById("modalDate").value, 
@@ -3035,8 +3035,7 @@
     if(!isSaturday(newDate)){ alert(`❌ ${newDate} NO es sábado (es ${getDayOfWeekSpanish(newDate)}).`); return; } 
     let entrada=null,salida=null; 
     if(eH&&eM&&sH&&sM){ 
-      entrada=`${eH}:${eM}`; 
-      salida=`${sH}:${sM}`; 
+      entrada=`${eH}:${eM}`; salida=`${sH}:${sM}`; 
       let eTot=parseInt(eH)*60+parseInt(eM), sTot=parseInt(sH)*60+parseInt(sM); 
       if(sTot<=eTot){ alert("Salida debe ser posterior a la entrada"); return; } 
     } 
@@ -3044,12 +3043,7 @@
     closeModal(); 
   }
   
-  function deleteFromModal(){ 
-    if(confirm("¿Eliminar guardia?")){ 
-      removeGuardia(currentEditOriginalDate, currentEditGuardiaId); 
-      closeModal(); 
-    } 
-  }
+  function deleteFromModal(){ if(confirm("¿Eliminar guardia?")){ removeGuardia(currentEditOriginalDate, currentEditGuardiaId); closeModal(); } }
 
   function updateNav(){ 
     document.getElementById("yearSelect").value = currentYear; 
@@ -3063,140 +3057,132 @@
   }
   
   async function doLogin(){ 
-    let perfil=document.getElementById("profileSelect").value, 
-        pass=document.getElementById("authPassword").value, 
-        pwdInp=document.getElementById("authPassword"); 
-    if(!perfil){ 
-      pwdInp.classList.add('error-shake'); 
-      setTimeout(()=>pwdInp.classList.remove('error-shake'),500); 
-      await Swal.fire({title:'Error',text:'Seleccione perfil',icon:'warning'}); 
-      return; 
-    } 
-    if(pass===PASSWORDS[perfil]){ 
-      perfilActual=perfil; 
-      soloLectura=(perfil==='visitante'); 
-      localStorage.setItem("perfilActual",perfil); 
-      sessionStorage.setItem("sesionActiva","true"); 
-      document.getElementById("perfilNombre").innerText=perfil==='control-interno'?'Control Interno':'Visitante'; 
-      document.getElementById("profileBadge").style.display="flex"; 
-      document.getElementById("controlsBar").style.opacity="1"; 
-      document.getElementById("controlsBar").style.pointerEvents="auto"; 
-      document.getElementById("loginOverlay").style.display="none"; 
-      iniciarContadorReloj(); 
-      reiniciarTemporizadorSesion(); 
-      activarDetectorInactividad(); 
-      mostrarRelojSesion(true); 
-      actualizarVisibilidadBotones();
-      await Swal.fire({title:'✅ Bienvenido',text:`Acceso como ${perfil==='control-interno'?'Control Interno':'Visitante'}`,icon:'success',timer:1500,showConfirmButton:false}); 
-      loadFromLocal(); 
-      cargarPersonas(); 
-      renderCurrentView(); 
-    } else { 
-      pwdInp.classList.add('error-shake'); 
-      setTimeout(()=>pwdInp.classList.remove('error-shake'),500); 
-      await Swal.fire({title:'❌ Denegado',text:'Contraseña incorrecta',icon:'error'}); 
-      pwdInp.value=""; 
-      pwdInp.focus(); 
-    } 
+    const perfil = document.getElementById("profileSelect").value;
+    if (!perfil) {
+      await Swal.fire({ title: 'Error', text: 'Seleccione un perfil', icon: 'warning' });
+      return;
+    }
+
+    if (perfil === 'visitante') {
+      activarInterfazPerfil('visitante');
+      await Swal.fire({ title: '✅ Bienvenido', text: 'Acceso como Visitante (solo consulta)', icon: 'success', timer: 1400, showConfirmButton: false });
+      return;
+    }
+
+    if (perfil === 'control-interno') {
+      const existingAuth = getStoredCiAuth();
+
+      // Primera conexión: establecer contraseña maestra cifrada
+      if (!existingAuth) {
+        const newPwd = document.getElementById("newCiPassword").value;
+        const confirmPwd = document.getElementById("confirmCiPassword").value;
+        const policy = validatePasswordPolicy(newPwd);
+
+        if (!policy.valid) {
+          await Swal.fire({
+            title: 'Contraseña insegura',
+            text: 'Debe tener al menos 8 caracteres, 1 mayúscula, 1 minúscula y 1 carácter especial.',
+            icon: 'warning'
+          });
+          return;
+        }
+        if (newPwd !== confirmPwd) {
+          await Swal.fire({
+            title: 'No coinciden',
+            text: 'La confirmación de contraseña no coincide.',
+            icon: 'warning'
+          });
+          return;
+        }
+
+        const salt = generateRandomSalt();
+        const hash = await hashPasswordWithSalt(newPwd, salt);
+        localStorage.setItem(CI_AUTH_KEY, JSON.stringify({
+          salt,
+          hash,
+          createdAt: new Date().toISOString()
+        }));
+
+        document.getElementById("newCiPassword").value = "";
+        document.getElementById("confirmCiPassword").value = "";
+        activarInterfazPerfil('control-interno');
+        await Swal.fire({
+          title: '🔐 Contraseña establecida',
+          text: 'Credencial cifrada guardada correctamente. Bienvenido, Control Interno.',
+          icon: 'success',
+          timer: 1800,
+          showConfirmButton: false
+        });
+        return;
+      }
+
+      // Conexiones posteriores: validar hash SHA-256
+      const pass = document.getElementById("authPassword").value;
+      const pwdInp = document.getElementById("authPassword");
+      const computedHash = await hashPasswordWithSalt(pass, existingAuth.salt);
+
+      if (computedHash === existingAuth.hash) {
+        pwdInp.value = "";
+        activarInterfazPerfil('control-interno');
+        await Swal.fire({ title: '✅ Bienvenido', text: 'Acceso como Control Interno', icon: 'success', timer: 1500, showConfirmButton: false });
+      } else {
+        await Swal.fire({ title: '❌ Denegado', text: 'Contraseña incorrecta', icon: 'error' });
+        pwdInp.value = "";
+        pwdInp.focus();
+      }
+    }
   }
   
   function initControls(){ 
     let ySel=document.getElementById("yearSelect"); 
     for(let y=2000;y<=2099;y++){ 
-      let opt=document.createElement("option"); 
-      opt.value=y; 
-      opt.textContent=y; 
+      let opt=document.createElement("option"); opt.value=y; opt.textContent=y; 
       if(y===currentYear) opt.selected=true; 
       ySel.appendChild(opt); 
     } 
-    ySel.addEventListener("change",e=>{ 
-      currentYear=parseInt(e.target.value); 
-      renderCurrentView(); 
-    }); 
+    ySel.addEventListener("change",e=>{ currentYear=parseInt(e.target.value); renderCurrentView(); }); 
     
     document.getElementById("prevMonthBtn").addEventListener("click",()=>{ 
       if(currentView==="month"){ 
-        let nm=currentMonth-1; 
-        if(nm<0){ nm=11; currentYear--; ySel.value=currentYear; } 
-        currentMonth=nm; 
-        renderCurrentView(); 
+        let nm=currentMonth-1; if(nm<0){ nm=11; currentYear--; ySel.value=currentYear; } currentMonth=nm; renderCurrentView(); 
       } else if(currentView==="day"){ 
         let d=new Date(currentSelectedDate);
-        if(!isNaN(d.getTime())) {
-          d.setMonth(d.getMonth() - 1); 
-          let año = d.getFullYear();
-          let mes = String(d.getMonth() + 1).padStart(2, '0');
-          let dia = String(d.getDate()).padStart(2, '0');
-          currentSelectedDate = `${año}-${mes}-${dia}`;
-        }
+        if(!isNaN(d.getTime())) { d.setMonth(d.getMonth() - 1); currentSelectedDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
         renderCurrentView(); 
-      } else if(currentView==="year") {
-        currentYear--;
-        ySel.value = currentYear;
-        renderCurrentView();
-      }
+      } else if(currentView==="year") { currentYear--; ySel.value = currentYear; renderCurrentView(); }
     }); 
     document.getElementById("nextMonthBtn").addEventListener("click",()=>{ 
       if(currentView==="month"){ 
-        let nm=currentMonth+1; 
-        if(nm>11){ nm=0; currentYear++; ySel.value=currentYear; } 
-        currentMonth=nm; 
-        renderCurrentView(); 
+        let nm=currentMonth+1; if(nm>11){ nm=0; currentYear++; ySel.value=currentYear; } currentMonth=nm; renderCurrentView(); 
       } else if(currentView==="day"){ 
         let d=new Date(currentSelectedDate);
-        if(!isNaN(d.getTime())) {
-          d.setMonth(d.getMonth() + 1); 
-          let año = d.getFullYear();
-          let mes = String(d.getMonth() + 1).padStart(2, '0');
-          let dia = String(d.getDate()).padStart(2, '0');
-          currentSelectedDate = `${año}-${mes}-${dia}`;
-        }
+        if(!isNaN(d.getTime())) { d.setMonth(d.getMonth() + 1); currentSelectedDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
         renderCurrentView(); 
-      } else if(currentView==="year") {
-        currentYear++;
-        ySel.value = currentYear;
-        renderCurrentView();
-      }
+      } else if(currentView==="year") { currentYear++; ySel.value = currentYear; renderCurrentView(); }
     }); 
     
     document.querySelectorAll(".view-btn").forEach(btn => { 
       btn.addEventListener("click", () => { 
         let newView = btn.dataset.view;
-        
-        if(newView === "day" && currentView === "month") {
-          if(!currentSelectedDate || currentSelectedDate === "") {
-            let fecha = new Date(currentYear, currentMonth, 1);
-            currentSelectedDate = `${fecha.getFullYear()}-${String(fecha.getMonth()+1).padStart(2,'0')}-${String(fecha.getDate()).padStart(2,'0')}`;
-          }
-        } else if(newView === "day") {
-          if(!currentSelectedDate) {
-            let fecha = new Date(currentYear, currentMonth, 1);
-            currentSelectedDate = `${fecha.getFullYear()}-${String(fecha.getMonth()+1).padStart(2,'0')}-${String(fecha.getDate()).padStart(2,'0')}`;
-          }
+        if(newView === "day" && (!currentSelectedDate || currentSelectedDate === "")) {
+          let fecha = new Date(currentYear, currentMonth, 1);
+          currentSelectedDate = `${fecha.getFullYear()}-${String(fecha.getMonth()+1).padStart(2,'0')}-${String(fecha.getDate()).padStart(2,'0')}`;
         }
-        
         currentView = newView;
         renderCurrentView(); 
       }); 
     });
     
     document.getElementById("addGuardiaBtn").addEventListener("click",()=>{ 
-      if(soloLectura){ 
-        Swal.fire("Acceso restringido","Visitante no puede agregar","warning"); 
-        return; 
-      } 
+      if(soloLectura){ Swal.fire("Acceso restringido","Visitante no puede agregar","warning"); return; } 
       let ref=new Date(currentYear,currentMonth,new Date().getDate()); 
       let offset=(6-ref.getDay()+7)%7; 
-      let sat=new Date(ref); 
-      sat.setDate(ref.getDate()+offset); 
+      let sat=new Date(ref); sat.setDate(ref.getDate()+offset); 
       openModalForDate(`${sat.getFullYear()}-${String(sat.getMonth()+1).padStart(2,'0')}-${String(sat.getDate()).padStart(2,'0')}`, null); 
     });
 
     document.getElementById("addNotaBtn").addEventListener("click",()=>{ 
-      if(soloLectura){ 
-        Swal.fire("Acceso restringido","Visitante no puede agregar","warning"); 
-        return; 
-      } 
+      if(soloLectura){ Swal.fire("Acceso restringido","Visitante no puede agregar","warning"); return; } 
       let targetDate = currentSelectedDate || `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-01`;
       openApunteModal(targetDate, null); 
     });
@@ -3211,35 +3197,23 @@
       if(date) openModalForDate(date, gid); 
       closeHistoryModal(); 
     }); 
-    document.getElementById("personColor").addEventListener("input",e=>{ 
-      document.getElementById("colorPreview").style.background=e.target.value; 
-    }); 
-    document.getElementById("apunteColor").addEventListener("input",e=>{ 
-      document.getElementById("apunteColorPreview").style.background=e.target.value; 
-    }); 
+    document.getElementById("personColor").addEventListener("input",e=>{ document.getElementById("colorPreview").style.background=e.target.value; }); 
+    document.getElementById("apunteColor").addEventListener("input",e=>{ document.getElementById("apunteColorPreview").style.background=e.target.value; }); 
     document.getElementById("saveApunteBtn").addEventListener("click",saveApunteFromModal); 
     document.getElementById("cancelApunteBtn").addEventListener("click",closeApunteModal); 
     document.getElementById("deleteApunteBtn").addEventListener("click",deleteApunteFromModal); 
     
     document.getElementById("btnGestionarPersonas")?.addEventListener("click",() => abrirModalPersonas('guardia')); 
     document.getElementById("btnGestionarPersonasApunte")?.addEventListener("click",() => abrirModalPersonas('apunte')); 
-    
     document.getElementById("closePersonasBtn")?.addEventListener("click",cerrarModalPersonas); 
     document.getElementById("btnAgregarPersona")?.addEventListener("click",agregarNuevaPersona); 
     
     document.getElementById("btnClearData")?.addEventListener("click", abrirModalBorrar);
-    document.getElementById("cancelClearData")?.addEventListener("click", function() {
-      document.getElementById("clearDataModal").style.display = "none";
-    });
+    document.getElementById("cancelClearData")?.addEventListener("click", () => { document.getElementById("clearDataModal").style.display = "none"; });
     document.getElementById("confirmClearData")?.addEventListener("click", confirmarBorrarDatos);
-    document.getElementById("btnExportBeforeClear")?.addEventListener("click", async function() {
+    document.getElementById("btnExportBeforeClear")?.addEventListener("click", async () => {
       await exportarJSON();
-      Swal.fire({
-        title: '✅ Respaldo creado',
-        text: 'Ahora puedes borrar los datos con seguridad',
-        icon: 'success',
-        confirmButtonColor: '#1a5d8c'
-      });
+      Swal.fire({ title: '✅ Respaldo creado', text: 'Ahora puedes borrar los datos con seguridad', icon: 'success', confirmButtonColor: '#1a5d8c' });
     });
     
     loadFromLocal(); 
@@ -3248,9 +3222,8 @@
   }
   
   document.getElementById("btnLogin").addEventListener("click",doLogin); 
-  document.getElementById("authPassword").addEventListener("keypress",e=>{ 
-    if(e.key==="Enter") doLogin(); 
-  }); 
+  document.getElementById("authPassword").addEventListener("keypress",e=>{ if(e.key==="Enter") doLogin(); }); 
+  document.getElementById("confirmCiPassword").addEventListener("keypress",e=>{ if(e.key==="Enter") doLogin(); }); 
   document.getElementById("btnCambiarPerfil").addEventListener("click",()=>cerrarSesion()); 
   document.getElementById("btnWhatsApp").addEventListener("click",()=>mostrarModalEnvio('whatsapp')); 
   document.getElementById("btnEmail").addEventListener("click",()=>mostrarModalEnvio('email')); 
@@ -3258,13 +3231,11 @@
   let importFile=document.getElementById("importFileInput"); 
   document.getElementById("btnImportJSON").addEventListener("click",()=>importFile.click()); 
   importFile.addEventListener("change",async(e)=>{ 
-    if(e.target.files.length>0){ 
-      await importarJSON(e.target.files[0]); 
-      importFile.value=''; 
-    } 
+    if(e.target.files.length>0){ await importarJSON(e.target.files[0]); importFile.value=''; } 
   });
   
   actualizarVisibilidadBotones();
+  updateLoginFormView();
   
   if(!verificarSesionAlCargar()){ 
     document.getElementById("profileBadge").style.display="none"; 
