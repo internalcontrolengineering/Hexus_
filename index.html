@@ -634,7 +634,6 @@
       transform: translateY(-1px);
     }
 
-    /* Estilos específicos del modal avanzado de envío */
     .share-field-label {
       display: block;
       font-weight: 700;
@@ -1268,7 +1267,7 @@
         <div style="width: 1px; height: 20px; background-color: #cbd5e1;"></div>
         <div style="display: flex; flex-direction: column; line-height: 1.2;">
             <span class="footer-title-text">Hexus</span>
-            <span style="font-size: 0.4rem; color: #94a3b8; font-weight: 500;">V1.2 | Junio 2026</span>
+            <span style="font-size: 0.4rem; color: #94a3b8; font-weight: 500;">V1.3 | Junio 2026</span>
         </div>
       </div>
     </div>
@@ -1766,31 +1765,40 @@
   function normalizarGuardsEntry(rawVal, legacyHorario) {
     if (!rawVal) return [];
     let arr = Array.isArray(rawVal) ? rawVal : [rawVal];
-    return arr.map(g => ({
-      id: g.id || generarId(),
-      personNames: g.personNames || (g.personName ? [g.personName] : []),
-      position: g.position || "Sin especificar",
-      color: g.color || "#3b82f6",
-      entrada: g.entrada || (legacyHorario ? legacyHorario.entrada : null),
-      salida: g.salida || (legacyHorario ? legacyHorario.salida : null),
-      history: g.history || []
-    }));
+    return arr
+      .filter(g => g && typeof g === 'object')
+      .map(g => {
+        const names = Array.isArray(g.personNames)
+          ? g.personNames.filter(Boolean).map(String)
+          : (g.personName ? [String(g.personName)] : []);
+        return {
+          id: g.id ? String(g.id) : generarId(),
+          personNames: names.length > 0 ? names : ["Sin responsable"],
+          position: g.position ? String(g.position) : "Sin especificar",
+          color: g.color ? String(g.color) : "#3b82f6",
+          entrada: g.entrada || (legacyHorario && legacyHorario.entrada) || null,
+          salida: g.salida || (legacyHorario && legacyHorario.salida) || null,
+          history: Array.isArray(g.history) ? g.history : []
+        };
+      });
   }
 
   function normalizarApuntesEntry(rawVal) {
     if (!rawVal) return [];
     let arr = Array.isArray(rawVal) ? rawVal : [rawVal];
-    return arr.map(a => ({
-      id: a.id || generarId(),
-      titulo: a.titulo || "",
-      texto: a.texto || "",
-      fechaCreacion: a.fechaCreacion || new Date().toLocaleString(),
-      responsables: a.responsables || [],
-      puesto: a.puesto || "Sin puesto",
-      horario: a.horario || "Sin horario",
-      color: a.color || "#f59e0b",
-      fechaOriginal: a.fechaOriginal || null
-    }));
+    return arr
+      .filter(a => a && typeof a === 'object')
+      .map(a => ({
+        id: a.id ? String(a.id) : generarId(),
+        titulo: a.titulo ? String(a.titulo) : "(Sin título)",
+        texto: a.texto ? String(a.texto) : "",
+        fechaCreacion: a.fechaCreacion ? String(a.fechaCreacion) : new Date().toLocaleString(),
+        responsables: Array.isArray(a.responsables) ? a.responsables.filter(Boolean).map(String) : [],
+        puesto: a.puesto ? String(a.puesto) : "Sin puesto",
+        horario: a.horario ? String(a.horario) : "Sin horario",
+        color: a.color ? String(a.color) : "#f59e0b",
+        fechaOriginal: a.fechaOriginal || null
+      }));
   }
 
   function getGuardiasDelDia(fecha) { return guards.get(fecha) || []; }
@@ -2000,7 +2008,6 @@
     msg += `👥 Personas: *${peopleLabel}*\n`;
     msg += `━━━━━━━━━━━━━━━━━━━━\n\n`;
 
-    // SECCIÓN GUARDIAS
     if (contentScope === 'guardias' || contentScope === 'ambas') {
       msg += `🛡️ *GUARDIAS*\n────────────────\n`;
       const guardiasPorPersona = new Map();
@@ -2042,7 +2049,6 @@
       }
     }
 
-    // SECCIÓN NOTAS
     if (contentScope === 'notas' || contentScope === 'ambas') {
       if (contentScope === 'ambas') msg += `━━━━━━━━━━━━━━━━━━━━\n`;
       msg += `📝 *NOTAS / APUNTES*\n────────────────\n`;
@@ -2190,9 +2196,7 @@
     const yearSelectEl = document.getElementById('shareYearSelect');
     const countEl = document.getElementById('shareSelectedCount');
 
-    function syncSelectedCount() {
-      countEl.textContent = selectedPeopleSet.size;
-    }
+    function syncSelectedCount() { countEl.textContent = selectedPeopleSet.size; }
 
     function refreshPreview() {
       syncSelectedCount();
@@ -2203,10 +2207,7 @@
       });
     }
 
-    yearSelectEl.addEventListener('change', () => {
-      selectedYear = yearSelectEl.value;
-      refreshPreview();
-    });
+    yearSelectEl.addEventListener('change', () => { selectedYear = yearSelectEl.value; refreshPreview(); });
 
     div.querySelectorAll('.share-scope-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2227,18 +2228,13 @@
 
     document.getElementById('shareSelectAllBtn').addEventListener('click', () => {
       selectedPeopleSet.clear();
-      div.querySelectorAll('.share-person-cb').forEach(cb => {
-        cb.checked = true;
-        selectedPeopleSet.add(cb.value);
-      });
+      div.querySelectorAll('.share-person-cb').forEach(cb => { cb.checked = true; selectedPeopleSet.add(cb.value); });
       refreshPreview();
     });
 
     document.getElementById('shareClearAllBtn').addEventListener('click', () => {
       selectedPeopleSet.clear();
-      div.querySelectorAll('.share-person-cb').forEach(cb => {
-        cb.checked = false;
-      });
+      div.querySelectorAll('.share-person-cb').forEach(cb => { cb.checked = false; });
       refreshPreview();
     });
 
@@ -2272,9 +2268,7 @@
           await navigator.share({ title: 'Reporte Hexus', text: msg });
           Swal.fire('Compartido', 'Información compartida correctamente', 'success');
           return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
+        } catch (err) { if (err && err.name === 'AbortError') return; }
       }
       try {
         await navigator.clipboard.writeText(msg);
@@ -2290,9 +2284,7 @@
     div.addEventListener('click', (e) => { if (e.target === div) div.remove(); });
 
     refreshPreview();
-    if (medioInicial === 'email') {
-      document.getElementById('btnSendEmailNow').focus();
-    }
+    if (medioInicial === 'email') document.getElementById('btnSendEmailNow').focus();
   }
   
   async function exportarJSON(){ 
@@ -2332,35 +2324,69 @@
       let reader=new FileReader(); 
       reader.onload=async function(e){ 
         try{ 
-          let imp=JSON.parse(e.target.result);
+          let rawText = String(e.target.result || '').replace(/^\uFEFF/, '').trim();
+          if (!rawText) throw new Error('El archivo está vacío.');
+          let imp = JSON.parse(rawText);
+          if (!imp || typeof imp !== 'object') throw new Error('La raíz del JSON no es un objeto válido.');
+
+          let nuevosGuards = Array.isArray(imp.guards) ? imp.guards : [];
+          let nuevosHorarios = Array.isArray(imp.horarios) ? imp.horarios : [];
+          let nuevosApuntes = Array.isArray(imp.apuntes) ? imp.apuntes : [];
+          let nuevasPersonas = Array.isArray(imp.personasRegistradas) ? imp.personasRegistradas : [];
+
           guards.clear(); horarios.clear(); apuntes.clear(); personasRegistradas.clear();
-          let legacyHorarios = new Map(imp.horarios || []);
-          for(let [f,h] of legacyHorarios) horarios.set(f,h);
-          let agregados=0; 
-          for(let [f,gVal] of (imp.guards || [])){ 
-            let norm = normalizarGuardsEntry(gVal, legacyHorarios.get(f));
-            if (norm.length > 0) { guards.set(f, norm); agregados += norm.length; }
-          } 
-          let notasAgregadas=0;
-          for(let [f,aVal] of (imp.apuntes || [])) {
-            let norm = normalizarApuntesEntry(aVal);
-            if (norm.length > 0) { apuntes.set(f, norm); notasAgregadas += norm.length; }
+          let legacyHorarios = new Map();
+          for (let entry of nuevosHorarios) {
+            if (Array.isArray(entry) && entry.length >= 2) {
+              horarios.set(String(entry[0]), entry[1]);
+              legacyHorarios.set(String(entry[0]), entry[1]);
+            }
           }
+
+          let agregados = 0;
+          for (let entry of nuevosGuards) {
+            if (!Array.isArray(entry) || entry.length < 2) continue;
+            let f = String(entry[0]);
+            let norm = normalizarGuardsEntry(entry[1], legacyHorarios.get(f));
+            if (norm.length > 0) {
+              guards.set(f, norm);
+              agregados += norm.length;
+            }
+          }
+
+          let notasAgregadas = 0;
+          for (let entry of nuevosApuntes) {
+            if (!Array.isArray(entry) || entry.length < 2) continue;
+            let f = String(entry[0]);
+            let norm = normalizarApuntesEntry(entry[1]);
+            if (norm.length > 0) {
+              apuntes.set(f, norm);
+              notasAgregadas += norm.length;
+            }
+          }
+
           let personasAgregadas = 0;
-          for(let [nom, pue] of (imp.personasRegistradas || [])) {
-            personasRegistradas.set(nom, pue);
+          for (let entry of nuevasPersonas) {
+            if (!Array.isArray(entry) || entry.length < 1 || !entry[0]) continue;
+            personasRegistradas.set(String(entry[0]), entry[1] ? String(entry[1]) : "");
             personasAgregadas++;
           }
-          guardarPersonas(); saveToLocal(); renderCurrentView(); 
-          Swal.fire('Importación', `Datos reemplazados. Cargados: ${agregados} guardias, ${notasAgregadas} notas, ${personasAgregadas} personas`, 'success'); 
-          resolve(true); 
-        }catch(err){ 
-          Swal.fire('Error','Formato inválido','error'); 
-          reject(err); 
-        } 
+
+          guardarPersonas();
+          saveToLocal();
+          renderCurrentView();
+
+          let msg = `Datos reemplazados. Cargados: ${agregados} guardias, ${notasAgregadas} notas, ${personasAgregadas} personas`;
+          Swal.fire('Importación', msg, 'success');
+          resolve(true);
+        } catch(err) {
+          console.error('Error al importar JSON:', err);
+          Swal.fire('Error al importar', err && err.message ? err.message : 'Formato inválido', 'error');
+          reject(err);
+        }
       }; 
       reader.onerror=()=>reject(new Error('Lectura fallida')); 
-      reader.readAsText(file); 
+      reader.readAsText(file, 'UTF-8'); 
     }); 
   }
 
