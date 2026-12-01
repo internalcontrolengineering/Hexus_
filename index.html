@@ -634,6 +634,139 @@
       transform: translateY(-1px);
     }
 
+    /* Estilos específicos del modal avanzado de envío */
+    .share-field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.76rem;
+      color: var(--text-brand);
+      margin: 10px 0 5px;
+    }
+    .share-people-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-input);
+      border-radius: 1rem;
+      padding: 10px;
+      max-height: 175px;
+      overflow-y: auto;
+    }
+    .share-people-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.72rem;
+    }
+    .share-mini-link {
+      background: var(--surface-pill);
+      color: var(--text-brand);
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      border: 1px solid var(--border-input);
+    }
+    .share-person-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: background 0.15s ease;
+    }
+    .share-person-row:hover {
+      background: var(--surface-pill);
+    }
+    .share-person-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: #1a5d8c;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .share-scope-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+    }
+    @media (max-width: 480px) {
+      .share-scope-group {
+        grid-template-columns: 1fr;
+      }
+    }
+    .share-scope-btn {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-input);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    .share-scope-btn.active {
+      background: #1a5d8c;
+      color: #ffffff;
+      border-color: #1a5d8c;
+    }
+    .share-preview-area {
+      width: 100%;
+      min-height: 130px;
+      max-height: 190px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-input);
+      border-radius: 1rem;
+      padding: 10px 12px;
+      resize: vertical;
+      margin-top: 4px;
+    }
+    .share-channels-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .share-channel-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 9px 14px;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .share-channel-btn.wa {
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+    .share-channel-btn.mail {
+      background: #fee2e2;
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+    }
+    .share-channel-btn.copy {
+      background: var(--surface-pill);
+      color: var(--text-brand);
+      border: 1px solid var(--border-input);
+    }
+
     .dropdown-checkbox-container {
       position: relative;
       width: 100%;
@@ -743,102 +876,6 @@
       text-align: center;
       color: var(--text-faint);
       font-size: 0.85rem;
-    }
-
-    /* Estilos específicos para el modal de envío avanzado */
-    .share-field-group {
-      margin-bottom: 12px;
-    }
-    .share-field-label {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-brand);
-      margin-bottom: 5px;
-    }
-    .share-people-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-    .share-mini-link {
-      background: var(--surface-pill);
-      color: var(--text-brand);
-      border: 1px solid var(--border-input);
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-size: 0.68rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .share-mini-link:hover {
-      background: #1a5d8c;
-      color: #ffffff;
-    }
-    .share-people-list {
-      max-height: 165px;
-      overflow-y: auto;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 1rem;
-      padding: 6px;
-    }
-    .share-person-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 7px 10px;
-      border-radius: 0.75rem;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .share-person-row:hover {
-      background: var(--surface-pill);
-    }
-    .share-person-row input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      margin: 0;
-      flex-shrink: 0;
-      accent-color: #1a5d8c;
-      cursor: pointer;
-    }
-    .share-person-row span {
-      font-size: 0.82rem;
-      color: var(--text-primary);
-      font-weight: 500;
-    }
-    .share-scope-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 6px;
-    }
-    @media (max-width: 460px) {
-      .share-scope-pills {
-        grid-template-columns: 1fr;
-      }
-    }
-    .share-scope-btn {
-      padding: 8px 10px;
-      border-radius: 0.85rem;
-      background: var(--surface-pill);
-      color: var(--text-sec);
-      border: 1px solid var(--border-input);
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.2s;
-    }
-    .share-scope-btn.active {
-      background: #1a5d8c;
-      color: #ffffff;
-      border-color: #1a5d8c;
-      box-shadow: 0 3px 10px rgba(26,93,140,0.25);
     }
 
     footer {
@@ -1390,8 +1427,11 @@
       html.classList.remove('dark');
     } else {
       const hour = new Date().getHours();
-      if (hour >= 19 || hour < 7) html.classList.add('dark');
-      else html.classList.remove('dark');
+      if (hour >= 19 || hour < 7) {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
     }
     document.querySelectorAll('.theme-option').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-theme-mode') === activeMode);
@@ -1429,7 +1469,9 @@
     });
 
     setInterval(() => {
-      if (getStoredThemeMode() === 'auto') applyThemeMode('auto');
+      if (getStoredThemeMode() === 'auto') {
+        applyThemeMode('auto');
+      }
     }, 60000);
   })();
 
@@ -1438,7 +1480,9 @@
   const APP_KEYS = ['guardiasApp', 'personasRegistradas', 'perfilActual', CI_AUTH_KEY];
 
   function bufferToHex(buffer) {
-    return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    return Array.from(new Uint8Array(buffer))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
   }
 
   function generateRandomSalt(bytes = 16) {
@@ -1460,7 +1504,9 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       return (parsed && parsed.salt && parsed.hash) ? parsed : null;
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
 
   function validatePasswordPolicy(pwd) {
@@ -1468,7 +1514,13 @@
     const hasUpper = /[A-ZÁÉÍÓÚÑ]/.test(pwd);
     const hasLower = /[a-záéíóúñ]/.test(pwd);
     const hasSpecial = /[^A-Za-z0-9ÁÉÍÓÚáéíóúÑñ\s]/.test(pwd);
-    return { hasLen, hasUpper, hasLower, hasSpecial, valid: hasLen && hasUpper && hasLower && hasSpecial };
+    return {
+      hasLen,
+      hasUpper,
+      hasLower,
+      hasSpecial,
+      valid: hasLen && hasUpper && hasLower && hasSpecial
+    };
   }
 
   function updatePasswordRulesUI() {
@@ -1760,8 +1812,8 @@
   }
 
   function getYearFromDateStr(dateStr) {
-    if (!dateStr) return '';
-    return dateStr.split('-')[0] || '';
+    if (!dateStr || typeof dateStr !== 'string') return '';
+    return dateStr.slice(0, 4);
   }
   
   function crearDropdownCheckbox(containerId, selectedValues, onChangeCallback) {
@@ -1887,139 +1939,147 @@
   let guardiaDropdown = null;
   let apunteDropdown = null;
 
-  // ==================== ENVÍO / COMPARTIR FILTRADO ====================
-  function getAvailableYearsForShare() {
-    const yearsSet = new Set([String(currentYear)]);
-    for (let [fecha] of guards.entries()) {
+  // ==================== GENERACIÓN Y ENVÍO PERSONALIZADO DE MENSAJES ====================
+  function getAvailableShareYears() {
+    const years = new Set([String(currentYear), String(new Date().getFullYear())]);
+    for (let fecha of guards.keys()) {
       const y = getYearFromDateStr(fecha);
-      if (y) yearsSet.add(y);
+      if (y) years.add(y);
     }
-    for (let [fecha] of apuntes.entries()) {
+    for (let fecha of apuntes.keys()) {
       const y = getYearFromDateStr(fecha);
-      if (y) yearsSet.add(y);
+      if (y) years.add(y);
     }
-    return Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+    return Array.from(years).sort((a, b) => b.localeCompare(a));
   }
 
-  function getAllKnownPeopleForShare() {
+  function getAllAvailableSharePeople() {
     const set = new Set(personasRegistradas.keys());
-    for (let [, listaG] of guards.entries()) {
+    for (let listaG of guards.values()) {
       (listaG || []).forEach(g => {
         (g.personNames || (g.personName ? [g.personName] : [])).forEach(n => {
           if (n) set.add(n);
         });
       });
     }
-    for (let [, listaN] of apuntes.entries()) {
+    for (let listaN of apuntes.values()) {
       (listaN || []).forEach(nota => {
         (nota.responsables || []).forEach(n => {
           if (n) set.add(n);
         });
       });
     }
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'es'));
   }
 
-  function formatFullDateSpanish(fecha) {
+  function formatDateLongEs(fecha) {
     const partes = fecha.split('-');
     const fechaObj = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2])));
     return fechaObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   }
 
-  function generarReporteFiltrado({ selectedPeople = [], yearFilter = 'all', scope = 'both' }) {
-    const hasPeopleFilter = Array.isArray(selectedPeople) && selectedPeople.length > 0;
-    const peopleLabel = hasPeopleFilter ? selectedPeople.join(', ') : 'Todas las personas';
+  function buildCustomShareMessage({ selectedPeople, yearFilter, contentScope }) {
+    const allPeople = getAllAvailableSharePeople();
+    const targetPeople = (selectedPeople && selectedPeople.length > 0) ? selectedPeople : allPeople;
+    const targetSet = new Set(targetPeople);
     const yearLabel = yearFilter === 'all' ? 'Todos los años' : `Año ${yearFilter}`;
-    const scopeLabel = scope === 'guards'
+    const scopeLabel = contentScope === 'guardias'
       ? 'Solo guardias'
-      : scope === 'notes'
+      : contentScope === 'notas'
         ? 'Solo notas'
         : 'Guardias y notas';
+    const peopleLabel = selectedPeople.length === 0
+      ? `Todas (${targetPeople.length})`
+      : selectedPeople.length === 1
+        ? selectedPeople[0]
+        : `${selectedPeople.length} personas`;
 
-    let msg = `📋 *REPORTE HEXUS*\n━━━━━━━━━━━━━━━━━━━━\n`;
-    msg += `👥 *Personas:* ${peopleLabel}\n`;
-    msg += `📅 *Periodo:* ${yearLabel}\n`;
-    msg += `📌 *Contenido:* ${scopeLabel}\n━━━━━━━━━━━━━━━━━━━━\n\n`;
+    let msg = `📋 *REPORTE HEXUS · CONTROL INTERNO*\n`;
+    msg += `📅 Período: *${yearLabel}*\n`;
+    msg += `📌 Contenido: *${scopeLabel}*\n`;
+    msg += `👥 Personas: *${peopleLabel}*\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━\n\n`;
 
-    // 1) SECCIÓN DE GUARDIAS
-    if (scope === 'both' || scope === 'guards') {
-      msg += `🛡️ *GUARDIAS*\n────────────────\n\n`;
-      const matchedGuards = [];
+    // SECCIÓN GUARDIAS
+    if (contentScope === 'guardias' || contentScope === 'ambas') {
+      msg += `🛡️ *GUARDIAS*\n────────────────\n`;
+      const guardiasPorPersona = new Map();
+      targetPeople.forEach(p => guardiasPorPersona.set(p, []));
 
       for (let [fecha, listaG] of guards.entries()) {
-        if (yearFilter !== 'all' && getYearFromDateStr(fecha) !== String(yearFilter)) continue;
-
+        if (yearFilter !== 'all' && getYearFromDateStr(fecha) !== yearFilter) continue;
         (listaG || []).forEach(g => {
           const nombres = g.personNames || (g.personName ? [g.personName] : []);
-          const matchingNames = hasPeopleFilter
-            ? nombres.filter(n => selectedPeople.includes(n))
-            : nombres;
+          const horarioTxt = (g.entrada && g.salida) ? `${g.entrada} - ${g.salida}` : 'Sin horario';
+          nombres.forEach(nom => {
+            if (targetSet.has(nom)) {
+              if (!guardiasPorPersona.has(nom)) guardiasPorPersona.set(nom, []);
+              guardiasPorPersona.get(nom).push({
+                fecha,
+                puesto: g.position || 'Sin especificar',
+                horario: horarioTxt
+              });
+            }
+          });
+        });
+      }
 
-          if (matchingNames.length > 0) {
-            matchedGuards.push({
+      let totalGuardiasIncluidas = 0;
+      targetPeople.forEach(nom => {
+        const lista = (guardiasPorPersona.get(nom) || []).sort((a, b) => a.fecha.localeCompare(b.fecha));
+        if (lista.length === 0) return;
+        totalGuardiasIncluidas += lista.length;
+        msg += `👤 *${nom.toUpperCase()}* (${lista.length})\n`;
+        lista.forEach(g => {
+          msg += `   📌 ${formatDateLongEs(g.fecha)} (${getDayOfWeekSpanish(g.fecha)})\n`;
+          msg += `      💼 ${g.puesto} · 🕒 ${g.horario}\n`;
+        });
+        msg += `\n`;
+      });
+
+      if (totalGuardiasIncluidas === 0) {
+        msg += `❌ Sin guardias registradas para los filtros seleccionados.\n\n`;
+      }
+    }
+
+    // SECCIÓN NOTAS
+    if (contentScope === 'notas' || contentScope === 'ambas') {
+      if (contentScope === 'ambas') msg += `━━━━━━━━━━━━━━━━━━━━\n`;
+      msg += `📝 *NOTAS / APUNTES*\n────────────────\n`;
+
+      const notasFiltradas = [];
+      for (let [fecha, listaNotas] of apuntes.entries()) {
+        if (yearFilter !== 'all' && getYearFromDateStr(fecha) !== yearFilter) continue;
+        (listaNotas || []).forEach(nota => {
+          const responsables = nota.responsables || [];
+          const matchedResp = responsables.filter(r => targetSet.has(r));
+          if (targetPeople.length === 0 || matchedResp.length > 0) {
+            notasFiltradas.push({
               fecha,
-              personasMostradas: matchingNames,
-              todasPersonas: nombres,
-              puesto: g.position || 'Sin especificar',
-              horario: (g.entrada && g.salida) ? `${g.entrada} - ${g.salida}` : 'Sin horario'
+              nota,
+              responsablesMostrar: matchedResp.length > 0 ? matchedResp : (responsables.length > 0 ? responsables : ['Sin responsable'])
             });
           }
         });
       }
 
-      matchedGuards.sort((a, b) => a.fecha.localeCompare(b.fecha));
+      notasFiltradas.sort((a, b) => a.fecha.localeCompare(b.fecha));
 
-      if (matchedGuards.length === 0) {
-        msg += `❌ Sin guardias que coincidan con el filtro.\n\n`;
-      } else {
-        matchedGuards.forEach(g => {
-          const fd = formatFullDateSpanish(g.fecha);
-          const ds = getDayOfWeekSpanish(g.fecha);
-          const extraComp = (hasPeopleFilter && g.todasPersonas.length > g.personasMostradas.length)
-            ? ` (Equipo completo: ${g.todasPersonas.join(', ')})`
-            : '';
-          msg += `📌 ${fd} (${ds})\n`;
-          msg += `   👤 ${g.personasMostradas.join(', ')}${extraComp}\n`;
-          msg += `   💼 ${g.puesto}\n`;
-          msg += `   🕒 ${g.horario}\n\n`;
-        });
-      }
-    }
-
-    // 2) SECCIÓN DE NOTAS
-    if (scope === 'both' || scope === 'notes') {
-      msg += `📝 *NOTAS / APUNTES*\n────────────────\n\n`;
-      const matchedNotes = [];
-
-      for (let [fecha, listaNotas] of apuntes.entries()) {
-        if (yearFilter !== 'all' && getYearFromDateStr(fecha) !== String(yearFilter)) continue;
-
-        (listaNotas || []).forEach(nota => {
-          const resp = nota.responsables || [];
-          const matchesPerson = !hasPeopleFilter || resp.some(r => selectedPeople.includes(r));
-          if (matchesPerson) {
-            matchedNotes.push({ fecha, nota });
-          }
-        });
-      }
-
-      matchedNotes.sort((a, b) => a.fecha.localeCompare(b.fecha));
-
-      if (matchedNotes.length === 0) {
-        msg += `✅ Sin notas que coincidan con el filtro.\n\n`;
+      if (notasFiltradas.length === 0) {
+        msg += `✅ Sin notas registradas para los filtros seleccionados.\n\n`;
       } else {
         const porMes = {};
-        matchedNotes.forEach(({ fecha, nota }) => {
+        notasFiltradas.forEach(({ fecha, nota, responsablesMostrar }) => {
           const partes = fecha.split('-');
           const d = new Date(Date.UTC(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2])));
-          const m = d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-          if (!porMes[m]) porMes[m] = [];
-          porMes[m].push({
+          const mesKey = d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+          if (!porMes[mesKey]) porMes[mesKey] = [];
+          porMes[mesKey].push({
             dia: d.getUTCDate(),
             ds: getDayOfWeekSpanish(fecha),
             tit: (nota.titulo && nota.titulo.trim()) ? nota.titulo.trim() : '(Sin título)',
             txt: nota.texto || '',
-            responsables: (nota.responsables && nota.responsables.length > 0) ? nota.responsables : ['Sin responsable'],
+            responsables: responsablesMostrar,
             puesto: nota.puesto || 'Sin puesto',
             horario: nota.horario || 'Sin horario'
           });
@@ -2028,7 +2088,7 @@
         for (let [m, notas] of Object.entries(porMes)) {
           msg += `📆 *${m.toUpperCase()}*\n`;
           notas.forEach(n => {
-            msg += `   📌 Día ${n.dia} (${n.ds}): ${n.tit}\n`;
+            msg += `   📌 Día ${n.dia} (${n.ds}): *${n.tit}*\n`;
             msg += `      👤 ${n.responsables.join(', ')} · ${n.puesto}\n`;
             msg += `      🕒 ${n.horario}\n`;
             if (n.txt) msg += `      📝 ${n.txt}\n`;
@@ -2039,148 +2099,200 @@
     }
 
     msg += `━━━━━━━━━━━━━━━━━━━━\n📱 Hexus · Gestión de Guardias\n⏰ ${new Date().toLocaleString('es-ES')}`;
-    return msg;
+    return msg.trim();
   }
-  
-  function mostrarModalEnvio(tipo){ 
+
+  function mostrarModalEnvio(medioInicial = 'whatsapp'){ 
     if (soloLectura) {
-      Swal.fire('Acceso restringido', 'Solo Control Interno puede enviar mensajes', 'warning');
+      Swal.fire('Acceso restringido', 'Solo Control Interno puede enviar información', 'warning');
       return;
     }
 
-    const todasPersonas = getAllKnownPeopleForShare();
-    const availableYears = getAvailableYearsForShare();
+    const availablePeople = getAllAvailableSharePeople();
+    const availableYears = getAvailableShareYears();
 
-    if (guards.size === 0 && apuntes.size === 0 && todasPersonas.length === 0) {
+    if (availablePeople.length === 0 && guards.size === 0 && apuntes.size === 0) {
       Swal.fire('Sin datos', 'No hay guardias ni notas registradas para compartir', 'warning');
       return;
     }
 
+    const existingModal = document.getElementById('customShareModal');
+    if (existingModal) existingModal.remove();
+
+    let currentScope = 'ambas';
+    let selectedYear = availableYears.includes(String(currentYear)) ? String(currentYear) : 'all';
+    const selectedPeopleSet = new Set(availablePeople);
+
     const div = document.createElement('div');
+    div.id = 'customShareModal';
     div.className = 'modal';
     div.style.display = 'flex';
     div.style.zIndex = '17000';
 
-    let yearOptionsHtml = `<option value="all">🗓️ Todos los años</option>`;
-    availableYears.forEach(yr => {
-      const selectedAttr = (yr === String(currentYear)) ? 'selected' : '';
-      yearOptionsHtml += `<option value="${yr}" ${selectedAttr}>📅 ${yr}</option>`;
-    });
+    const yearOptionsHtml = [
+      `<option value="all" ${selectedYear === 'all' ? 'selected' : ''}>🌐 Todos los años</option>`,
+      ...availableYears.map(y => `<option value="${y}" ${selectedYear === y ? 'selected' : ''}>📅 ${y}</option>`)
+    ].join('');
 
-    let peopleRowsHtml = '';
-    if (todasPersonas.length === 0) {
-      peopleRowsHtml = `<div style="padding:12px; text-align:center; font-size:0.78rem; color:var(--text-faint);">No hay personas registradas (se incluirá todo según año y contenido)</div>`;
-    } else {
-      todasPersonas.forEach((nom, idx) => {
-        const safeId = `share_person_${idx}`;
-        peopleRowsHtml += `
-          <label class="share-person-row" for="${safeId}">
-            <input type="checkbox" id="${safeId}" class="share-person-cb" value="${escapeHtml(nom).replace(/"/g, '&quot;')}">
+    const peopleRowsHtml = availablePeople.length > 0
+      ? availablePeople.map((nom, idx) => `
+          <label class="share-person-row" for="sharePersonCb_${idx}">
+            <input type="checkbox" class="share-person-cb" id="sharePersonCb_${idx}" value="${nom.replace(/"/g, '&quot;')}" checked>
             <span>${escapeHtml(nom)}</span>
           </label>
-        `;
-      });
-    }
+        `).join('')
+      : `<div style="padding:10px; font-size:0.78rem; color:var(--text-faint); text-align:center;">No hay personas registradas</div>`;
 
     div.innerHTML = `
-      <div class="modal-content">
-        <h3>${tipo === 'whatsapp' ? '📱 Compartir por WhatsApp' : '✉️ Compartir por Correo'}</h3>
+      <div class="modal-content" style="max-width:600px;">
+        <h3>📤 Compartir información</h3>
 
-        <div class="share-field-group">
-          <label class="share-field-label" for="shareYearSelect">1. Selecciona el año:</label>
-          <select id="shareYearSelect">${yearOptionsHtml}</select>
+        <label class="share-field-label">1. Año a incluir:</label>
+        <select id="shareYearSelect">${yearOptionsHtml}</select>
+
+        <label class="share-field-label">2. Tipo de información:</label>
+        <div class="share-scope-group" id="shareScopeGroup">
+          <button type="button" class="share-scope-btn" data-scope="guardias">🛡️ Solo guardias</button>
+          <button type="button" class="share-scope-btn" data-scope="notas">📝 Solo notas</button>
+          <button type="button" class="share-scope-btn active" data-scope="ambas">📋 Guardias y notas</button>
         </div>
 
-        <div class="share-field-group">
-          <span class="share-field-label">2. Selecciona qué incluir:</span>
-          <div class="share-scope-pills" id="shareScopeGroup">
-            <button type="button" class="share-scope-btn active" data-scope="both">📋 Ambas (Guardias y Notas)</button>
-            <button type="button" class="share-scope-btn" data-scope="guards">🛡️ Solo guardias</button>
-            <button type="button" class="share-scope-btn" data-scope="notes">📝 Solo notas</button>
-          </div>
-        </div>
-
-        <div class="share-field-group">
+        <label class="share-field-label">3. Persona o personas (<span id="shareSelectedCount">${selectedPeopleSet.size}</span> seleccionadas):</label>
+        <div class="share-people-box">
           <div class="share-people-toolbar">
-            <span class="share-field-label" style="margin:0;">3. Persona(s) (deja vacío para todas):</span>
+            <span style="color:var(--text-muted);">Marca una o varias</span>
             <div style="display:flex; gap:6px;">
               <button type="button" class="share-mini-link" id="shareSelectAllBtn">Todas</button>
-              <button type="button" class="share-mini-link" id="shareClearPeopleBtn">Ninguna</button>
+              <button type="button" class="share-mini-link" id="shareClearAllBtn">Ninguna</button>
             </div>
           </div>
-          <div class="share-people-list" id="sharePeopleList">${peopleRowsHtml}</div>
-          <div id="shareSelectionSummary" style="font-size:0.7rem; color:var(--text-faint); margin-top:5px;">
-            Filtro activo: Todas las personas
-          </div>
+          <div id="sharePeopleList">${peopleRowsHtml}</div>
         </div>
 
-        <div class="modal-buttons">
-          <button id="confirmarEnvio" class="btn-primary">Compartir</button>
-          <button id="cancelarEnvio" class="btn-secondary">Cancelar</button>
+        <label class="share-field-label">4. Vista previa del mensaje:</label>
+        <textarea id="sharePreviewText" class="share-preview-area"></textarea>
+
+        <div class="share-channels-grid">
+          <button type="button" id="btnSendWhatsAppNow" class="share-channel-btn wa">📱 WhatsApp</button>
+          <button type="button" id="btnSendEmailNow" class="share-channel-btn mail">✉️ Correo</button>
+          <button type="button" id="btnCopyOrShareNow" class="share-channel-btn copy">📋 Copiar / Compartir</button>
+        </div>
+
+        <div class="modal-buttons" style="margin-top:1rem;">
+          <button type="button" id="closeCustomShareModal" class="btn-secondary">Cerrar</button>
         </div>
       </div>
     `;
 
     document.body.appendChild(div);
 
-    let selectedScope = 'both';
-    const scopeBtns = div.querySelectorAll('.share-scope-btn');
-    scopeBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        scopeBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        selectedScope = btn.getAttribute('data-scope');
+    const previewEl = document.getElementById('sharePreviewText');
+    const yearSelectEl = document.getElementById('shareYearSelect');
+    const countEl = document.getElementById('shareSelectedCount');
+
+    function syncSelectedCount() {
+      countEl.textContent = selectedPeopleSet.size;
+    }
+
+    function refreshPreview() {
+      syncSelectedCount();
+      previewEl.value = buildCustomShareMessage({
+        selectedPeople: Array.from(selectedPeopleSet),
+        yearFilter: selectedYear,
+        contentScope: currentScope
       });
+    }
+
+    yearSelectEl.addEventListener('change', () => {
+      selectedYear = yearSelectEl.value;
+      refreshPreview();
     });
 
-    const updatePeopleSummary = () => {
-      const checked = Array.from(div.querySelectorAll('.share-person-cb:checked')).map(cb => cb.value);
-      const sumEl = div.querySelector('#shareSelectionSummary');
-      if (checked.length === 0) {
-        sumEl.textContent = 'Filtro activo: Todas las personas';
-      } else if (checked.length <= 3) {
-        sumEl.textContent = `Seleccionadas (${checked.length}): ${checked.join(', ')}`;
-      } else {
-        sumEl.textContent = `Seleccionadas (${checked.length}): ${checked.slice(0, 3).join(', ')} +${checked.length - 3} más`;
-      }
-    };
+    div.querySelectorAll('.share-scope-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentScope = btn.getAttribute('data-scope');
+        div.querySelectorAll('.share-scope-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        refreshPreview();
+      });
+    });
 
     div.querySelectorAll('.share-person-cb').forEach(cb => {
-      cb.addEventListener('change', updatePeopleSummary);
-    });
-
-    div.querySelector('#shareSelectAllBtn')?.addEventListener('click', () => {
-      div.querySelectorAll('.share-person-cb').forEach(cb => { cb.checked = true; });
-      updatePeopleSummary();
-    });
-
-    div.querySelector('#shareClearPeopleBtn')?.addEventListener('click', () => {
-      div.querySelectorAll('.share-person-cb').forEach(cb => { cb.checked = false; });
-      updatePeopleSummary();
-    });
-
-    div.querySelector('#confirmarEnvio').onclick = () => {
-      const checkedPeople = Array.from(div.querySelectorAll('.share-person-cb:checked')).map(cb => cb.value);
-      const yearFilter = div.querySelector('#shareYearSelect').value;
-
-      const msg = generarReporteFiltrado({
-        selectedPeople: checkedPeople,
-        yearFilter,
-        scope: selectedScope
+      cb.addEventListener('change', () => {
+        if (cb.checked) selectedPeopleSet.add(cb.value);
+        else selectedPeopleSet.delete(cb.value);
+        refreshPreview();
       });
+    });
 
-      if (tipo === 'whatsapp') {
-        window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-      } else {
-        const subjectYear = yearFilter === 'all' ? 'Todos los años' : yearFilter;
-        const subjectScope = selectedScope === 'guards' ? 'Guardias' : selectedScope === 'notes' ? 'Notas' : 'Guardias y Notas';
-        window.location.href = `mailto:?subject=${encodeURIComponent(`Hexus · ${subjectScope} (${subjectYear})`)}&body=${encodeURIComponent(msg)}`;
+    document.getElementById('shareSelectAllBtn').addEventListener('click', () => {
+      selectedPeopleSet.clear();
+      div.querySelectorAll('.share-person-cb').forEach(cb => {
+        cb.checked = true;
+        selectedPeopleSet.add(cb.value);
+      });
+      refreshPreview();
+    });
+
+    document.getElementById('shareClearAllBtn').addEventListener('click', () => {
+      selectedPeopleSet.clear();
+      div.querySelectorAll('.share-person-cb').forEach(cb => {
+        cb.checked = false;
+      });
+      refreshPreview();
+    });
+
+    function getFinalMessage() {
+      return previewEl.value.trim() || buildCustomShareMessage({
+        selectedPeople: Array.from(selectedPeopleSet),
+        yearFilter: selectedYear,
+        contentScope: currentScope
+      });
+    }
+
+    document.getElementById('btnSendWhatsAppNow').addEventListener('click', () => {
+      const msg = getFinalMessage();
+      window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+      Swal.fire('WhatsApp', 'Se abrió WhatsApp con el reporte seleccionado', 'success');
+    });
+
+    document.getElementById('btnSendEmailNow').addEventListener('click', () => {
+      const msg = getFinalMessage();
+      const subjectYear = selectedYear === 'all' ? 'Todos los años' : selectedYear;
+      const subjectScope = currentScope === 'guardias' ? 'Guardias' : currentScope === 'notas' ? 'Notas' : 'Guardias y Notas';
+      const subject = `Hexus · ${subjectScope} (${subjectYear})`;
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
+      Swal.fire('Correo', 'Se abrió tu cliente de correo con el reporte seleccionado', 'success');
+    });
+
+    document.getElementById('btnCopyOrShareNow').addEventListener('click', async () => {
+      const msg = getFinalMessage();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Reporte Hexus', text: msg });
+          Swal.fire('Compartido', 'Información compartida correctamente', 'success');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
       }
-      div.remove();
-      Swal.fire('Listo', `Se preparó el envío por ${tipo === 'whatsapp' ? 'WhatsApp' : 'correo'}`, 'success');
-    };
+      try {
+        await navigator.clipboard.writeText(msg);
+        Swal.fire('Copiado', 'Mensaje copiado al portapapeles listo para pegar en cualquier medio', 'success');
+      } catch {
+        previewEl.select();
+        document.execCommand('copy');
+        Swal.fire('Copiado', 'Mensaje copiado al portapapeles', 'success');
+      }
+    });
 
-    div.querySelector('#cancelarEnvio').onclick = () => div.remove();
+    document.getElementById('closeCustomShareModal').addEventListener('click', () => div.remove());
+    div.addEventListener('click', (e) => { if (e.target === div) div.remove(); });
+
+    refreshPreview();
+    if (medioInicial === 'email') {
+      document.getElementById('btnSendEmailNow').focus();
+    }
   }
   
   async function exportarJSON(){ 
